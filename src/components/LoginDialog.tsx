@@ -12,7 +12,7 @@ import { Lock, User, Eye, EyeOff } from 'lucide-react';
 interface LoginDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onLogin: (username: string, password: string) => boolean;
+  onLogin: (username: string, password: string) => Promise<boolean>;
 }
 
 export function LoginDialog({ isOpen, onClose, onLogin }: LoginDialogProps) {
@@ -20,6 +20,7 @@ export function LoginDialog({ isOpen, onClose, onLogin }: LoginDialogProps) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [isSigningIn, setIsSigningIn] = useState(false);
 
   // Clear fields when dialog opens/closes
   useEffect(() => {
@@ -42,8 +43,9 @@ export function LoginDialog({ isOpen, onClose, onLogin }: LoginDialogProps) {
     if (error) setError('');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSigningIn) return;
     setError('');
     
     if (!username.trim() || !password.trim()) {
@@ -51,13 +53,19 @@ export function LoginDialog({ isOpen, onClose, onLogin }: LoginDialogProps) {
       return;
     }
 
-    const success = onLogin(username.trim(), password.trim());
-    if (success) {
-      setUsername('');
-      setPassword('');
-      onClose();
-    } else {
-      setError('Nama pengguna atau kata laluan tidak sah');
+    setIsSigningIn(true);
+    try {
+      if (await onLogin(username.trim(), password)) {
+        setUsername('');
+        setPassword('');
+        onClose();
+      } else {
+        setError('Nama pengguna atau kata laluan tidak sah');
+      }
+    } catch {
+      setError('Gagal menghubungi pelayan. Sila cuba lagi.');
+    } finally {
+      setIsSigningIn(false);
     }
   };
 
@@ -155,7 +163,7 @@ export function LoginDialog({ isOpen, onClose, onLogin }: LoginDialogProps) {
             </Button>
             <Button 
               type="submit"
-              disabled={!isFormValid}
+              disabled={!isFormValid || isSigningIn}
               className="flex-1 bg-gradient-to-r from-[#d4af37] to-[#b8960c] 
                 hover:from-[#e5c048] hover:to-[#c9a71d] text-[#0d1b2a] font-semibold
                 disabled:opacity-50 disabled:cursor-not-allowed"

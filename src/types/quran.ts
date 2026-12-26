@@ -31,7 +31,6 @@ export interface AppState {
 }
 
 export const STORAGE_KEY = 'qpm-data';
-export const AUTH_KEY = 'qpm-auth';
 
 // Default sample data
 export const defaultSurahs: Surah[] = [
@@ -125,7 +124,3 @@ export const getInitialState = (): AppState => ({
   sidebarOpen: true,
   userMode: 'user'
 });
-
-// Admin credentials
-export const ADMIN_USERNAME = 'Naufal';
-export const ADMIN_PASSWORD = 'Naufal0607';

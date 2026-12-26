@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Sidebar } from '@/components/Sidebar';
 import { VerseDisplay } from '@/components/VerseDisplay';
 import { LoginDialog } from '@/components/LoginDialog';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { readBrowserRecords, useQpmRecords } from '@/hooks/useQpmRecords';
 import { Button } from '@/components/ui/button';
 import { Toaster, toast } from 'sonner';
 import { 
@@ -33,6 +33,7 @@ function App() {
   const {
     state,
     isLoaded,
+    loadError,
     login,
     logout,
     setSelectedSurahId,
@@ -50,12 +51,14 @@ function App() {
     getSelectedSurah,
     copyAllVerses,
     exportData,
-    importData
-  } = useLocalStorage();
+    importData,
+    clearData,
+  } = useQpmRecords();
 
   const [importText, setImportText] = useState('');
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
 
   const selectedSurah = getSelectedSurah();
 
@@ -73,17 +76,21 @@ function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [toggleSidebar]);
 
-  const handleLogin = (username: string, password: string): boolean => {
-    const success = login(username, password);
+  const handleLogin = async (username: string, password: string) => {
+    const success = await login(username, password);
     if (success) {
       toast.success('Log masuk berjaya - Mod Pentadbir diaktifkan');
     }
     return success;
   };
 
-  const handleLogout = () => {
-    logout();
-    toast.success('Log keluar berjaya - Mod Pengguna diaktifkan');
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast.success('Log keluar berjaya - Mod Pengguna diaktifkan');
+    } catch {
+      toast.error('Gagal log keluar. Sila cuba lagi.');
+    }
   };
 
   const handleExport = () => {
@@ -100,23 +107,35 @@ function App() {
     toast.success('Data berjaya dieksport');
   };
 
-  const handleImport = () => {
-    if (importText.trim()) {
-      const success = importData(importText.trim());
-      if (success) {
+  const handleImport = async () => {
+    if (!importText.trim() || isImporting) return;
+    setIsImporting(true);
+    try {
+      const result = await importData(importText.trim());
+      if (result === 'saved') {
         setImportText('');
         setIsImportDialogOpen(false);
         toast.success('Data berjaya diimport');
-      } else {
+      } else if (result === 'invalid') {
         toast.error('Format data tidak sah');
       }
+    } finally {
+      setIsImporting(false);
     }
   };
 
-  const handleClearAll = () => {
-    if (confirm('Adakah anda pasti mahu memadam SEMUA data? Tindakan ini tidak boleh dibatalkan.')) {
-      localStorage.removeItem('qpm-data');
-      window.location.reload();
+  const fillFromBrowser = () => {
+    const records = readBrowserRecords();
+    if (records === null) {
+      toast.error('Tiada data lama yang sah dalam pelayar ini.');
+      return;
+    }
+    setImportText(JSON.stringify(records, null, 2));
+  };
+
+  const handleClearAll = async () => {
+    if (confirm('Padam semua data daripada pangkalan data untuk semua pengguna?') && await clearData()) {
+      toast.success('Semua data telah dipadam');
     }
   };
 
@@ -281,6 +300,12 @@ function App() {
         {/* Content Area */}
         <div className="p-4 md:p-8">
           <div className="max-w-5xl mx-auto">
+            {loadError && (
+              <div role="alert" className="mb-4 rounded-lg border border-[#d4af37]/30 p-4 text-[#e0e1dd]">
+                Data pangkalan data tidak dapat dimuatkan. Contoh dipaparkan sementara.
+                <Button variant="link" onClick={() => window.location.reload()}>Cuba lagi</Button>
+              </div>
+            )}
             <VerseDisplay
               surah={selectedSurah}
               translationMode={state.translationMode}
@@ -315,8 +340,11 @@ function App() {
           </DialogHeader>
           <div className="space-y-4 pt-4">
             <p className="text-sm text-[#778da9]">
-              Tampal data JSON yang dieksport sebelum ini. Tindakan ini akan menggantikan semua data sedia ada.
+              Semak data sebelum mengimport. Import menggantikan rekod dalam pangkalan data dan menerbitkannya kepada semua pembaca.
             </p>
+            <Button variant="outline" onClick={fillFromBrowser} disabled={isImporting}>
+              Isi dengan data lama dalam pelayar ini
+            </Button>
             <Textarea
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
@@ -335,7 +363,7 @@ function App() {
               </Button>
               <Button 
                 onClick={handleImport}
-                disabled={!importText.trim()}
+                disabled={!importText.trim() || isImporting}
                 className="flex-1 bg-gradient-to-r from-[#d4af37] to-[#b8960c] 
                   hover:from-[#e5c048] hover:to-[#c9a71d] text-[#0d1b2a] font-semibold
                   disabled:opacity-50 disabled:cursor-not-allowed"

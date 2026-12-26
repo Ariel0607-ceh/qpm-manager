@@ -62,9 +62,9 @@ interface VerseDisplayProps {
   userMode: UserMode;
   onTranslationModeChange: (mode: TranslationMode) => void;
   onViewModeChange: (mode: ViewMode) => void;
-  onAddVerse: (surahId: string, text: string, mode: TranslationMode) => void;
-  onUpdateVerse: (surahId: string, verseId: string, text: string, mode: TranslationMode) => void;
-  onDeleteVerse: (surahId: string, verseId: string) => void;
+  onAddVerse: (surahId: string, text: string, mode: TranslationMode) => Promise<boolean>;
+  onUpdateVerse: (surahId: string, verseId: string, text: string, mode: TranslationMode) => Promise<boolean>;
+  onDeleteVerse: (surahId: string, verseId: string) => Promise<boolean>;
   onReorderVerses: (surahId: string, verseIds: string[]) => void;
   onCopyAllVerses: (surahId: string, mode: TranslationMode) => { plainText: string; htmlText: string };
 }
@@ -203,6 +203,7 @@ export function VerseDisplay({
   const [newVerseText, setNewVerseText] = useState('');
   const [editVerseText, setEditVerseText] = useState('');
   const [copied, setCopied] = useState(false);
+  const [isSavingVerse, setIsSavingVerse] = useState(false);
   
   // Continuous view settings
   const [textSize, setTextSize] = useState(20); // Default 20px
@@ -232,9 +233,12 @@ export function VerseDisplay({
     );
   }
 
-  const handleAddVerse = () => {
-    if (newVerseText.trim()) {
-      onAddVerse(surah.id, newVerseText.trim(), translationMode);
+  const handleAddVerse = async () => {
+    if (!isSavingVerse && newVerseText.trim()) {
+      setIsSavingVerse(true);
+      const saved = await onAddVerse(surah.id, newVerseText.trim(), translationMode);
+      setIsSavingVerse(false);
+      if (!saved) return;
       setNewVerseText('');
       setIsAddDialogOpen(false);
       toast.success('Ayat berjaya ditambah');
@@ -247,17 +251,19 @@ export function VerseDisplay({
     setEditVerseText(currentText);
   };
 
-  const handleSaveEdit = () => {
-    if (editingVerse && editVerseText.trim()) {
-      onUpdateVerse(surah.id, editingVerse.id, editVerseText.trim(), translationMode);
+  const handleSaveEdit = async () => {
+    if (!isSavingVerse && editingVerse && editVerseText.trim()) {
+      setIsSavingVerse(true);
+      const saved = await onUpdateVerse(surah.id, editingVerse.id, editVerseText.trim(), translationMode);
+      setIsSavingVerse(false);
+      if (!saved) return;
       setEditingVerse(null);
       toast.success('Ayat berjaya dikemaskini');
     }
   };
 
-  const handleDeleteVerse = (verseId: string) => {
-    if (confirm('Adakah anda pasti mahu memadam ayat ini?')) {
-      onDeleteVerse(surah.id, verseId);
+  const handleDeleteVerse = async (verseId: string) => {
+    if (confirm('Adakah anda pasti mahu memadam ayat ini?') && await onDeleteVerse(surah.id, verseId)) {
       toast.success('Ayat berjaya dipadam');
     }
   };
@@ -636,7 +642,7 @@ export function VerseDisplay({
               </Button>
               <Button 
                 onClick={handleAddVerse}
-                disabled={!newVerseText.trim()}
+                disabled={isSavingVerse || !newVerseText.trim()}
                 className="flex-1 bg-gradient-to-r from-[#d4af37] to-[#b8960c] 
                   hover:from-[#e5c048] hover:to-[#c9a71d] text-[#0d1b2a] font-semibold
                   disabled:opacity-50 disabled:cursor-not-allowed"
@@ -697,7 +703,7 @@ export function VerseDisplay({
               </Button>
               <Button 
                 onClick={handleSaveEdit}
-                disabled={!editVerseText.trim()}
+                disabled={isSavingVerse || !editVerseText.trim()}
                 className="flex-1 bg-gradient-to-r from-[#d4af37] to-[#b8960c] 
                   hover:from-[#e5c048] hover:to-[#c9a71d] text-[#0d1b2a] font-semibold
                   disabled:opacity-50 disabled:cursor-not-allowed"

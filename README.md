@@ -1,4 +1,12 @@
-# React + TypeScript + Vite
+# QPM Manager
+
+QPM Manager serves a public collection from Neon Postgres. The Vercel function at `/api/qpm` saves records and manages admin sessions. Readers can browse without signing in. Saving, importing, and clearing records require the admin login.
+
+For local development, copy `.env.example` to `.env.local`, use a pooled `DATABASE_URL` from a development branch, and set a randomly generated `QPM_ADMIN_PASSWORD` of at least 20 characters. Run `npm ci` and `npm run dev`. Apply `db/001_records.sql` when setting up an empty database. Set the database URL and admin password as server-side environment variables on Vercel. Preview deployments should use a separate Neon branch.
+
+To migrate older records, sign in on the original site and in the browser that has the local records. Open **Import Data**, choose **Isi dengan data lama dalam pelayar ini**, and review the JSON before importing. You can also paste an earlier JSON export. Importing replaces the shared collection and makes the imported records visible to readers.
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

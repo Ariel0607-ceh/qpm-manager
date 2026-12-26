@@ -54,8 +54,8 @@ interface SidebarProps {
   userMode: UserMode;
   onToggle: () => void;
   onSelectSurah: (id: string) => void;
-  onAddSurah: (nameMalay: string, nameArabicRumi: string) => void;
-  onUpdateSurah: (id: string, nameMalay: string, nameArabicRumi: string) => void;
+  onAddSurah: (nameMalay: string, nameArabicRumi: string) => Promise<boolean>;
+  onUpdateSurah: (id: string, nameMalay: string, nameArabicRumi: string) => Promise<boolean>;
   onDeleteSurah: (id: string) => void;
   onReorderSurahs: (surahIds: string[]) => void;
   onLoginClick: () => void;
@@ -192,6 +192,7 @@ export function Sidebar({
   const [editNameMalay, setEditNameMalay] = useState('');
   const [editNameArabic, setEditNameArabic] = useState('');
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isSavingSurah, setIsSavingSurah] = useState(false);
   const sidebarRef = useRef<HTMLDivElement>(null);
 
   const sensors = useSensors(
@@ -207,9 +208,12 @@ export function Sidebar({
     s.number.toString().includes(searchQuery)
   );
 
-  const handleAddSurah = () => {
-    if (newSurahNameMalay.trim() && newSurahNameArabic.trim()) {
-      onAddSurah(newSurahNameMalay.trim(), newSurahNameArabic.trim());
+  const handleAddSurah = async () => {
+    if (!isSavingSurah && newSurahNameMalay.trim() && newSurahNameArabic.trim()) {
+      setIsSavingSurah(true);
+      const saved = await onAddSurah(newSurahNameMalay.trim(), newSurahNameArabic.trim());
+      setIsSavingSurah(false);
+      if (!saved) return;
       setNewSurahNameMalay('');
       setNewSurahNameArabic('');
       setIsAddDialogOpen(false);
@@ -222,9 +226,12 @@ export function Sidebar({
     setEditNameArabic(surah.nameArabicRumi);
   };
 
-  const handleSaveEdit = () => {
-    if (editingSurah && editNameMalay.trim() && editNameArabic.trim()) {
-      onUpdateSurah(editingSurah.id, editNameMalay.trim(), editNameArabic.trim());
+  const handleSaveEdit = async () => {
+    if (!isSavingSurah && editingSurah && editNameMalay.trim() && editNameArabic.trim()) {
+      setIsSavingSurah(true);
+      const saved = await onUpdateSurah(editingSurah.id, editNameMalay.trim(), editNameArabic.trim());
+      setIsSavingSurah(false);
+      if (!saved) return;
       setEditingSurah(null);
     }
   };
@@ -384,7 +391,7 @@ export function Sidebar({
                         </div>
                         <Button 
                           onClick={handleAddSurah}
-                          disabled={!newSurahNameMalay.trim() || !newSurahNameArabic.trim()}
+                          disabled={isSavingSurah || !newSurahNameMalay.trim() || !newSurahNameArabic.trim()}
                           className="w-full bg-gradient-to-r from-[#d4af37] to-[#b8960c] 
                             hover:from-[#e5c048] hover:to-[#c9a71d] text-[#0d1b2a] font-semibold
                             disabled:opacity-50 disabled:cursor-not-allowed"
@@ -521,7 +528,7 @@ export function Sidebar({
               </Button>
               <Button 
                 onClick={handleSaveEdit}
-                disabled={!editNameMalay.trim() || !editNameArabic.trim()}
+                disabled={isSavingSurah || !editNameMalay.trim() || !editNameArabic.trim()}
                 className="flex-1 bg-gradient-to-r from-[#d4af37] to-[#b8960c] 
                   hover:from-[#e5c048] hover:to-[#c9a71d] text-[#0d1b2a] font-semibold
                   disabled:opacity-50 disabled:cursor-not-allowed"
