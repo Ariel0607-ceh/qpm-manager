@@ -2,8 +2,8 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 import type { NeonQueryFunction } from '@neondatabase/serverless';
 import { z } from 'zod';
-import { snapshotSchema } from '../src/lib/records.ts';
-import { defaultSurahs } from '../src/types/quran.ts';
+import { snapshotSchema } from '../src/lib/records.js';
+import { defaultSurahs } from '../src/types/quran.js';
 
 const cookieName = 'qpm_admin';
 const sessionSeconds = 8 * 60 * 60;
