@@ -210,7 +210,7 @@
   .sidebar-backdrop { display: block; position: fixed; inset: 0; background: #102a20a0; z-index: 40; }
   .sidebar-close { display: grid; margin-left: auto; }
   .cover-copy { padding: 23px 15px 23px 20px; }
-  .theme-toggle { min-width: 33px; }
+  .theme-toggle, .topbar-account { min-width: 33px; }
   .cover-copy h1 { font-size: clamp(41px, 9vw, 63px); }
   .cover-copy p { margin-block: 12px 8px; font-size: 12px; }
   .cover-link { font-size: 12px; }
@@ -220,6 +220,14 @@
   .verse-number { width: 26px; height: 26px; }
   .verse-actions { grid-column: 2; justify-self: end; }
   .reader-toolbar { gap: 7px; }
+}
+
+@media (max-width: 420px) {
+  .topbar-account span { display: none; }
+}
+
+@media (max-width: 340px) {
+  .qpm-brand strong + span { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

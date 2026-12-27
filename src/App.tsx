@@ -91,7 +91,7 @@ function App() {
               <PanelLeft size={17} /><span>Surah</span>
             </button>
             {admin ? <DropdownMenu>
-              <DropdownMenuTrigger asChild><button type="button" className="qpm-button small"><Settings size={16} /><span>Pentadbir</span></button></DropdownMenuTrigger>
+              <DropdownMenuTrigger asChild><button type="button" className="qpm-button small topbar-account" aria-label="Pentadbir"><Settings size={16} /><span>Pentadbir</span></button></DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="qpm-menu">
                 <DropdownMenuItem onSelect={exportData}><Download />Eksport Data</DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setImportOpen(true)}><Upload />Import Data</DropdownMenuItem>
@@ -103,7 +103,7 @@ function App() {
                   catch { toast.error('Log keluar gagal. Sila cuba lagi.'); }
                 }}><LogOut />Log keluar</DropdownMenuItem>
               </DropdownMenuContent>
-            </DropdownMenu> : <button type="button" className="qpm-button small" onClick={() => setLoginOpen(true)}><LogIn size={16} /><span>Log masuk</span></button>}
+            </DropdownMenu> : <button type="button" className="qpm-button small topbar-account" aria-label="Log masuk" onClick={() => setLoginOpen(true)}><LogIn size={16} /><span>Log masuk</span></button>}
           </div>
         </div>
       </header>
