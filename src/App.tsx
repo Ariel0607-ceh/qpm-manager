@@ -8,6 +8,7 @@ import { VerseDisplay } from '@/components/VerseDisplay';
 import { LoginDialog } from '@/components/LoginDialog';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { readBrowserRecords, useQpmRecords } from '@/hooks/useQpmRecords';
+import { defaultSurahs } from '@/types/quran';
 import mosquePhoto from '@/assets/masjid-negara.webp';
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [importing, setImporting] = useState(false);
   const [mobileSidebar, setMobileSidebar] = useState(false);
+  const [exampleOpen, setExampleOpen] = useState(false);
   const isMobile = useIsMobile();
   const admin = state.userMode === 'admin';
   const selectedSurah = records.getSelectedSurah();
@@ -114,11 +116,15 @@ function App() {
             <button type="button" className="qpm-button small" onClick={() => window.location.reload()}>Cuba lagi</button>
           </div>}
 
-          {records.isLoaded ? <VerseDisplay surah={selectedSurah}
-            translationMode={state.translationMode} viewMode={state.viewMode} userMode={state.userMode}
+          {exampleOpen && !state.surahs.length && <div className="qpm-notice">Contoh bacaan Al-Fatihah
+            <button type="button" className="qpm-button small" onClick={() => setExampleOpen(false)}>Tutup contoh</button>
+          </div>}
+          {records.isLoaded ? <VerseDisplay surah={selectedSurah ?? (exampleOpen && !state.surahs.length ? defaultSurahs[0] : null)}
+            onShowExample={!state.surahs.length ? () => setExampleOpen(true) : undefined}
+            translationMode={state.translationMode} viewMode={state.viewMode} userMode={state.surahs.length ? state.userMode : 'user'}
             onTranslationModeChange={records.setTranslationMode} onViewModeChange={records.setViewMode}
             onAddVerse={records.addVerse} onUpdateVerse={records.updateVerse} onDeleteVerse={records.deleteVerse}
-            onReorderVerses={records.reorderVerses} onCopyAllVerses={records.copyAllVerses} />
+            onReorderVerses={records.reorderVerses} />
             : <p id="bacaan" role="status" className="reader-empty compact">Memuatkan bacaan…</p>}
 
           <footer className="qpm-footer">

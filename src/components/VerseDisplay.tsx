@@ -7,11 +7,12 @@ import { AlignJustify, BookOpen, Check, Copy, GripVertical, List, Minus, Pencil,
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getVerseText, readingModes } from '@/lib/verse-text';
+import { formatVerseCopy, getVerseText, readingModes } from '@/lib/verse-text';
 import type { Surah, TranslationMode, UserMode, Verse, ViewMode } from '@/types/quran';
 
 interface VerseDisplayProps {
   surah: Surah | null;
+  onShowExample?: () => void;
   translationMode: TranslationMode;
   viewMode: ViewMode;
   userMode: UserMode;
@@ -21,7 +22,6 @@ interface VerseDisplayProps {
   onUpdateVerse: (surahId: string, verseId: string, text: string, mode: TranslationMode) => Promise<boolean>;
   onDeleteVerse: (surahId: string, verseId: string) => Promise<boolean>;
   onReorderVerses: (surahId: string, verseIds: string[]) => void;
-  onCopyAllVerses: (surahId: string, mode: TranslationMode) => { plainText: string; htmlText: string };
 }
 
 interface VerseRowProps {
@@ -56,9 +56,17 @@ function VerseRow({ verse, text, arabic, admin, alternate, onEdit, onDelete }: V
   );
 }
 
+function ReadingTabs() {
+  return <TabsList className="reading-tabs" aria-label="Bahasa bacaan">
+    {(Object.keys(readingModes) as TranslationMode[]).map(mode => (
+      <TabsTrigger key={mode} value={mode}>{readingModes[mode]}</TabsTrigger>
+    ))}
+  </TabsList>;
+}
+
 export function VerseDisplay({
   surah, translationMode, viewMode, userMode, onTranslationModeChange, onViewModeChange,
-  onAddVerse, onUpdateVerse, onDeleteVerse, onReorderVerses, onCopyAllVerses,
+  onAddVerse, onUpdateVerse, onDeleteVerse, onReorderVerses, onShowExample,
 }: VerseDisplayProps) {
   const [edit, setEdit] = useState<{ id: string | null; text: string; mode: TranslationMode } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -72,7 +80,18 @@ export function VerseDisplay({
   const admin = userMode === 'admin';
 
   if (!surah) {
-    return <section id="bacaan" className="reader-empty"><BookOpen aria-hidden="true" /><h2>Pilih surah</h2><p>Buka senarai surah untuk mula membaca.</p></section>;
+    return <section id="bacaan" className="reader" aria-labelledby="empty-reader-title">
+      <div className="reader-heading"><h2 id="empty-reader-title">Bacaan</h2></div>
+      <Tabs value={translationMode} onValueChange={value => onTranslationModeChange(value as TranslationMode)}>
+        <div className="reader-toolbar"><ReadingTabs /></div>
+        <TabsContent value={translationMode} className="reading-panel">
+          <div className="reader-empty"><BookOpen aria-hidden="true" /><h2>{onShowExample ? 'Tiada surah' : 'Pilih surah'}</h2>
+            <p>{onShowExample ? 'Koleksi ini belum mempunyai surah.' : 'Buka senarai surah untuk mula membaca.'}</p>
+            {onShowExample && <button type="button" className="qpm-button" onClick={onShowExample}>Lihat contoh bacaan</button>}
+          </div>
+        </TabsContent>
+      </Tabs>
+    </section>;
   }
 
   const verses = surah.verses;
@@ -82,7 +101,7 @@ export function VerseDisplay({
 
   async function copy() {
     if (!surah) return;
-    const { plainText, htmlText } = onCopyAllVerses(surah.id, translationMode);
+    const { plainText, htmlText } = formatVerseCopy(surah, translationMode);
     if (!plainText) return;
     try {
       try {
@@ -135,11 +154,7 @@ export function VerseDisplay({
 
       <Tabs value={translationMode} onValueChange={value => onTranslationModeChange(value as TranslationMode)}>
         <div className="reader-toolbar">
-          <TabsList className="reading-tabs" aria-label="Bahasa bacaan">
-            {(Object.keys(readingModes) as TranslationMode[]).map(mode => (
-              <TabsTrigger key={mode} value={mode}>{readingModes[mode]}</TabsTrigger>
-            ))}
-          </TabsList>
+          <ReadingTabs />
         <div className="reader-tools" aria-label="Tetapan bacaan">
           <div className="view-options" role="group" aria-label="Paparan ayat">
             <button type="button" className="qpm-icon" title="Ayat demi ayat" aria-label="Ayat demi ayat" aria-pressed={viewMode === 'block'} onClick={() => onViewModeChange('block')}><List size={17} /></button>

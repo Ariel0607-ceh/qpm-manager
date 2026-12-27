@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import type { AppState, Surah, TranslationMode } from '@/types/quran';
 import { STORAGE_KEY, getInitialState } from '@/types/quran';
 import { sessionSnapshotSchema, snapshotSchema, surahRecords } from '@/lib/records';
-import { getVerseText, verseField } from '@/lib/verse-text';
+import { verseField } from '@/lib/verse-text';
 
 const preferencesKey = 'qpm-preferences';
 
@@ -274,24 +274,6 @@ export function useQpmRecords() {
     return state.surahs.find(s => s.id === state.selectedSurahId) || null;
   }, [state.surahs, state.selectedSurahId]);
 
-  const copyAllVerses = useCallback((surahId: string, mode: TranslationMode): { plainText: string; htmlText: string } => {
-    const surah = state.surahs.find(s => s.id === surahId);
-    if (!surah) return { plainText: '', htmlText: '' };
-
-    const verses = surah.verses.map(v => ({ number: v.number, text: getVerseText(surah.id, v, mode) }))
-      .filter(v => v.text.trim());
-    const arabic = mode === 'arabic';
-    const plainText = verses.map(v => arabic ? `${v.text} (${v.number})` : `${v.number} ${v.text}`).join(' ');
-    const escapeHtml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-    const htmlVerses = verses.map(v => {
-      const number = `<sup>${v.number}</sup>`;
-      return arabic ? `${escapeHtml(v.text)} ${number}` : `${number} ${escapeHtml(v.text)}`;
-    }).join(' ');
-    const htmlText = `<html><body dir="${arabic ? 'rtl' : 'ltr'}" lang="${arabic ? 'ar' : 'ms'}" style="font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.8;">${htmlVerses}</body></html>`;
-
-    return { plainText, htmlText };
-  }, [state.surahs]);
-
   const exportData = useCallback(() => {
     return JSON.stringify(state.surahs, null, 2);
   }, [state.surahs]);
@@ -330,7 +312,6 @@ export function useQpmRecords() {
     deleteVerse,
     reorderVerses,
     getSelectedSurah,
-    copyAllVerses,
     exportData,
     importData,
     clearData,
