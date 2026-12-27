@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
-import type { AppState, Surah } from '@/types/quran';
+import type { AppState, Surah, TranslationMode } from '@/types/quran';
 import { STORAGE_KEY, getInitialState } from '@/types/quran';
 import { sessionSnapshotSchema, snapshotSchema, surahRecords } from '@/lib/records';
+import { getVerseText, verseField } from '@/lib/verse-text';
 
 const preferencesKey = 'qpm-preferences';
 
@@ -13,7 +14,7 @@ function initialState(): AppState {
     return {
       ...defaults,
       selectedSurahId: typeof saved?.selectedSurahId === 'string' ? saved.selectedSurahId : defaults.selectedSurahId,
-      translationMode: saved?.translationMode === 'classical' ? 'classical' : 'modern',
+      translationMode: ['classical', 'arabic'].includes(saved?.translationMode) ? saved.translationMode : 'modern',
       viewMode: saved?.viewMode === 'continuous' ? 'continuous' : 'block',
       sidebarOpen: saved?.sidebarOpen !== false,
     };
@@ -131,7 +132,7 @@ export function useQpmRecords() {
     setState(prev => ({ ...prev, selectedSurahId: id }));
   }, []);
 
-  const setTranslationMode = useCallback((mode: 'modern' | 'classical') => {
+  const setTranslationMode = useCallback((mode: TranslationMode) => {
     setState(prev => ({ ...prev, translationMode: mode }));
   }, []);
 
@@ -194,7 +195,7 @@ export function useQpmRecords() {
   }, [saveRecords]);
 
   // CRUD Operations for Verses
-  const addVerse = useCallback((surahId: string, text: string, mode: 'modern' | 'classical') => {
+  const addVerse = useCallback((surahId: string, text: string, mode: TranslationMode) => {
     return saveRecords(prev => ({
       ...prev,
       surahs: prev.surahs.map(s => {
@@ -202,8 +203,9 @@ export function useQpmRecords() {
         const newVerse = {
           id: `verse-${crypto.randomUUID()}`,
           number: s.verses.length + 1,
-          modernMalay: mode === 'modern' ? text : 'Tiada terjemahan',
-          classicalMalay: mode === 'classical' ? text : 'Tiada terjemahan'
+          modernMalay: '',
+          classicalMalay: '',
+          [verseField[mode]]: text,
         };
         return {
           ...s,
@@ -214,7 +216,7 @@ export function useQpmRecords() {
     }));
   }, [saveRecords]);
 
-  const updateVerse = useCallback((surahId: string, verseId: string, text: string, mode: 'modern' | 'classical') => {
+  const updateVerse = useCallback((surahId: string, verseId: string, text: string, mode: TranslationMode) => {
     return saveRecords(prev => ({
       ...prev,
       surahs: prev.surahs.map(s => {
@@ -223,11 +225,7 @@ export function useQpmRecords() {
           ...s,
           verses: s.verses.map(v =>
             v.id === verseId
-              ? {
-                  ...v,
-                  modernMalay: mode === 'modern' ? text : v.modernMalay,
-                  classicalMalay: mode === 'classical' ? text : v.classicalMalay
-                }
+              ? { ...v, [verseField[mode]]: text }
               : v
           ),
           updatedAt: Date.now()
@@ -276,27 +274,20 @@ export function useQpmRecords() {
     return state.surahs.find(s => s.id === state.selectedSurahId) || null;
   }, [state.surahs, state.selectedSurahId]);
 
-  const copyAllVerses = useCallback((surahId: string, mode: 'modern' | 'classical'): { plainText: string; htmlText: string } => {
+  const copyAllVerses = useCallback((surahId: string, mode: TranslationMode): { plainText: string; htmlText: string } => {
     const surah = state.surahs.find(s => s.id === surahId);
     if (!surah) return { plainText: '', htmlText: '' };
 
-    // Plain text version (for fallback)
-    const plainText = surah.verses
-      .map(v => {
-        const text = mode === 'modern' ? v.modernMalay : v.classicalMalay;
-        return `${v.number} ${text}`;
-      })
-      .join(' ');
-
-    // HTML version with proper superscript tags for Word
-    const htmlVerses = surah.verses
-      .map(v => {
-        const text = mode === 'modern' ? v.modernMalay : v.classicalMalay;
-        return `<sup style="font-size: 0.75em; vertical-align: super; color: #d4af37;">${v.number}</sup> ${text}`;
-      })
-      .join(' ');
-
-    const htmlText = `<html><body style="font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.8;">${htmlVerses}</body></html>`;
+    const verses = surah.verses.map(v => ({ number: v.number, text: getVerseText(surah.id, v, mode) }))
+      .filter(v => v.text.trim());
+    const arabic = mode === 'arabic';
+    const plainText = verses.map(v => arabic ? `${v.text} (${v.number})` : `${v.number} ${v.text}`).join(' ');
+    const escapeHtml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const htmlVerses = verses.map(v => {
+      const number = `<sup>${v.number}</sup>`;
+      return arabic ? `${escapeHtml(v.text)} ${number}` : `${number} ${escapeHtml(v.text)}`;
+    }).join(' ');
+    const htmlText = `<html><body dir="${arabic ? 'rtl' : 'ltr'}" lang="${arabic ? 'ar' : 'ms'}" style="font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.8;">${htmlVerses}</body></html>`;
 
     return { plainText, htmlText };
   }, [state.surahs]);

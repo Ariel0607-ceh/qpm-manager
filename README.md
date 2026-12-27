@@ -1,6 +1,8 @@
-# QPM Manager
+# QPM — Quran Pustaka Melayu
 
-QPM Manager serves a public collection from Neon Postgres. The Vercel function at `/api/qpm` saves records and manages admin sessions. Readers can browse without signing in. Saving, importing, and clearing records require the admin login.
+QPM serves a public collection from Neon Postgres. The Vercel function at `/api/qpm` saves records and manages admin sessions. Readers can browse Melayu Moden, Melayu Klasik, and Teks Arab without signing in. Saving, importing, and clearing records require the admin login.
+
+The Arabic starter text was verified against [Al-Fatihah](https://quran.com/al-fatihah/1-7) and [Al-Baqarah 1–3](https://quran.com/al-baqarah/1-3). The cover photo is [Interior of Masjid Negara, 2023 (05)](https://commons.wikimedia.org/wiki/File:Interior_of_Masjid_Negara,_2023_(05).jpg) by Bahnfrend, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), resized and served as WebP and cropped in the layout.
 
 For local development, copy `.env.example` to `.env.local`, use a pooled `DATABASE_URL` from a development branch, and set a randomly generated `QPM_ADMIN_PASSWORD` of at least 20 characters. Run `npm ci` and `npm run dev`. Apply `db/001_records.sql` when setting up an empty database. Set the database URL and admin password as server-side environment variables on Vercel. Preview deployments should use a separate Neon branch.
 

@@ -1,403 +1,156 @@
 import { useEffect, useState } from 'react';
+import { ArrowDown, BookOpen, Download, LogIn, LogOut, PanelLeft, Settings, Trash2, Upload } from 'lucide-react';
+import { Toaster, toast } from 'sonner';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Sidebar } from '@/components/Sidebar';
 import { VerseDisplay } from '@/components/VerseDisplay';
 import { LoginDialog } from '@/components/LoginDialog';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { readBrowserRecords, useQpmRecords } from '@/hooks/useQpmRecords';
-import { Button } from '@/components/ui/button';
-import { Toaster, toast } from 'sonner';
-import { 
-  Menu, 
-  Settings, 
-  Download, 
-  Upload, 
-  Trash2,
-  BookOpen,
-  User,
-  Shield
-} from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Textarea } from '@/components/ui/textarea';
+import mosquePhoto from '@/assets/masjid-negara.webp';
 
 function App() {
-  const {
-    state,
-    isLoaded,
-    loadError,
-    login,
-    logout,
-    setSelectedSurahId,
-    setTranslationMode,
-    setViewMode,
-    toggleSidebar,
-    addSurah,
-    updateSurah,
-    deleteSurah,
-    reorderSurahs,
-    addVerse,
-    updateVerse,
-    deleteVerse,
-    reorderVerses,
-    getSelectedSurah,
-    copyAllVerses,
-    exportData,
-    importData,
-    clearData,
-  } = useQpmRecords();
-
+  const records = useQpmRecords();
+  const { state, toggleSidebar } = records;
   const [importText, setImportText] = useState('');
-  const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
-  const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false);
-  const [isImporting, setIsImporting] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [mobileSidebar, setMobileSidebar] = useState(false);
+  const isMobile = useIsMobile();
+  const admin = state.userMode === 'admin';
+  const selectedSurah = records.getSelectedSurah();
 
-  const selectedSurah = getSelectedSurah();
-
-  // Handle keyboard shortcuts
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Ctrl/Cmd + B to toggle sidebar
-      if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
-        e.preventDefault();
-        toggleSidebar();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
+        event.preventDefault();
+        if (isMobile) setMobileSidebar(open => !open);
+        else toggleSidebar();
       }
     };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMobile, toggleSidebar]);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggleSidebar]);
-
-  const handleLogin = async (username: string, password: string) => {
-    const success = await login(username, password);
-    if (success) {
-      toast.success('Log masuk berjaya - Mod Pentadbir diaktifkan');
-    }
-    return success;
-  };
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-      toast.success('Log keluar berjaya - Mod Pengguna diaktifkan');
-    } catch {
-      toast.error('Gagal log keluar. Sila cuba lagi.');
-    }
-  };
-
-  const handleExport = () => {
-    const data = exportData();
-    const blob = new Blob([data], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `qpm-data-${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+  function exportData() {
+    const url = URL.createObjectURL(new Blob([records.exportData()], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `qpm-data-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
     URL.revokeObjectURL(url);
-    toast.success('Data berjaya dieksport');
-  };
+    toast.success('Data dieksport');
+  }
 
-  const handleImport = async () => {
-    if (!importText.trim() || isImporting) return;
-    setIsImporting(true);
+  async function importData() {
+    if (!importText.trim() || importing) return;
+    setImporting(true);
     try {
-      const result = await importData(importText.trim());
+      const result = await records.importData(importText);
       if (result === 'saved') {
         setImportText('');
-        setIsImportDialogOpen(false);
-        toast.success('Data berjaya diimport');
-      } else if (result === 'invalid') {
-        toast.error('Format data tidak sah');
-      }
+        setImportOpen(false);
+        toast.success('Data diimport');
+      } else if (result === 'invalid') toast.error('Format data tidak sah');
     } finally {
-      setIsImporting(false);
+      setImporting(false);
     }
-  };
-
-  const fillFromBrowser = () => {
-    const records = readBrowserRecords();
-    if (records === null) {
-      toast.error('Tiada data lama yang sah dalam pelayar ini.');
-      return;
-    }
-    setImportText(JSON.stringify(records, null, 2));
-  };
-
-  const handleClearAll = async () => {
-    if (confirm('Padam semua data daripada pangkalan data untuk semua pengguna?') && await clearData()) {
-      toast.success('Semua data telah dipadam');
-    }
-  };
-
-  // Show loading state
-  if (!isLoaded) {
-    return (
-      <div className="min-h-screen flex items-center justify-center"
-        style={{ background: 'linear-gradient(135deg, #0d1b2a 0%, #1b263b 100%)' }}>
-        <div className="text-center">
-          <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-[#d4af37]/20 to-[#d4af37]/5 
-            border border-[#d4af37]/30 flex items-center justify-center mx-auto mb-4 animate-pulse">
-            <BookOpen className="w-8 h-8 text-[#d4af37]" />
-          </div>
-          <p className="text-[#778da9]">Memuatkan...</p>
-        </div>
-      </div>
-    );
   }
 
   return (
-    <div className="min-h-screen flex" 
-      style={{ background: 'linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #0d1b2a 100%)' }}>
-      
-      {/* Toast notifications */}
-      <Toaster 
-        position="top-right"
-        toastOptions={{
-          style: {
-            background: 'linear-gradient(135deg, #1b263b 0%, #0d1b2a 100%)',
-            border: '1px solid rgba(212, 175, 55, 0.3)',
-            color: '#e0e1dd'
-          }
-        }}
-      />
-
-      {/* Login Dialog */}
-      <LoginDialog
-        isOpen={isLoginDialogOpen}
-        onClose={() => setIsLoginDialogOpen(false)}
-        onLogin={handleLogin}
-      />
-
-      {/* Sidebar */}
-      <Sidebar
-        surahs={state.surahs}
-        selectedSurahId={state.selectedSurahId}
-        isOpen={state.sidebarOpen}
-        userMode={state.userMode}
-        onToggle={toggleSidebar}
-        onSelectSurah={setSelectedSurahId}
-        onAddSurah={addSurah}
-        onUpdateSurah={updateSurah}
-        onDeleteSurah={deleteSurah}
-        onReorderSurahs={reorderSurahs}
-        onLoginClick={() => setIsLoginDialogOpen(true)}
-        onLogout={handleLogout}
-      />
-
-      {/* Main Content */}
-      <main 
-        className={`flex-1 transition-all duration-500 custom-slide
-          ${state.sidebarOpen ? 'md:ml-80' : 'md:ml-20'}
-        `}
-      >
-        {/* Top Navigation Bar */}
-        <header className="sticky top-0 z-20 backdrop-blur-xl bg-[#0d1b2a]/70 
-          border-b border-[#d4af37]/20 px-6 py-4">
-          <div className="flex items-center justify-between max-w-6xl mx-auto">
-            <div className="flex items-center space-x-4">
-              {/* Mobile Menu Button */}
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={toggleSidebar}
-                className="md:hidden text-[#e0e1dd] hover:bg-[#d4af37]/20"
-              >
-                <Menu className="w-5 h-5" />
-              </Button>
-
-              {/* Logo */}
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#d4af37]/20 to-[#d4af37]/5 
-                  border border-[#d4af37]/30 flex items-center justify-center">
-                  <BookOpen className="w-5 h-5 text-[#d4af37]" />
-                </div>
-                <div className="hidden sm:block">
-                  <h1 className="text-lg font-semibold text-[#e0e1dd]">QPM</h1>
-                  <p className="text-xs text-[#778da9]">Al-Quran — Pustaka Melayu</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Actions */}
-            <div className="flex items-center space-x-2">
-              {/* Mode Indicator */}
-              <div className={`px-3 py-1 rounded-full text-xs font-medium flex items-center space-x-1
-                ${state.userMode === 'admin' 
-                  ? 'bg-green-500/20 text-green-400 border border-green-500/30' 
-                  : 'bg-[#d4af37]/20 text-[#d4af37] border border-[#d4af37]/30'
-                }`}
-              >
-                {state.userMode === 'admin' ? (
-                  <>
-                    <Shield className="w-3 h-3" />
-                    <span>Pentadbir</span>
-                  </>
-                ) : (
-                  <>
-                    <User className="w-3 h-3" />
-                    <span>Pengguna</span>
-                  </>
-                )}
-              </div>
-
-              {/* Settings Dropdown - Admin Only */}
-              {state.userMode === 'admin' && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="text-[#e0e1dd] hover:bg-[#d4af37]/20"
-                    >
-                      <Settings className="w-5 h-5" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent 
-                    align="end"
-                    className="border-[#d4af37]/30"
-                    style={{ 
-                      background: 'linear-gradient(135deg, #1b263b 0%, #0d1b2a 100%)'
-                    }}
-                  >
-                    <DropdownMenuItem 
-                      onClick={handleExport}
-                      className="text-[#e0e1dd] hover:bg-[#d4af37]/20 focus:bg-[#d4af37]/20 cursor-pointer"
-                    >
-                      <Download className="w-4 h-4 mr-2 text-[#d4af37]" />
-                      Eksport Data
-                    </DropdownMenuItem>
-                    <DropdownMenuItem 
-                      onClick={() => setIsImportDialogOpen(true)}
-                      className="text-[#e0e1dd] hover:bg-[#d4af37]/20 focus:bg-[#d4af37]/20 cursor-pointer"
-                    >
-                      <Upload className="w-4 h-4 mr-2 text-[#d4af37]" />
-                      Import Data
-                    </DropdownMenuItem>
-                    <DropdownMenuItem 
-                      onClick={handleClearAll}
-                      className="text-red-400 hover:bg-red-500/20 focus:bg-red-500/20 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4 mr-2" />
-                      Padam Semua Data
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-            </div>
-          </div>
-        </header>
-
-        {/* Content Area */}
-        <div className="p-4 md:p-8">
-          <div className="max-w-5xl mx-auto">
-            {loadError && (
-              <div role="alert" className="mb-4 rounded-lg border border-[#d4af37]/30 p-4 text-[#e0e1dd]">
-                Data pangkalan data tidak dapat dimuatkan. Contoh dipaparkan sementara.
-                <Button variant="link" onClick={() => window.location.reload()}>Cuba lagi</Button>
-              </div>
-            )}
-            <VerseDisplay
-              surah={selectedSurah}
-              translationMode={state.translationMode}
-              viewMode={state.viewMode}
-              userMode={state.userMode}
-              onTranslationModeChange={setTranslationMode}
-              onViewModeChange={setViewMode}
-              onAddVerse={addVerse}
-              onUpdateVerse={updateVerse}
-              onDeleteVerse={deleteVerse}
-              onReorderVerses={reorderVerses}
-              onCopyAllVerses={copyAllVerses}
-            />
+    <>
+      <a className="qpm-skip" href="#bacaan">Terus ke bacaan</a>
+      <Toaster position="top-right" />
+      <header className="qpm-topbar">
+        <div className="qpm-container qpm-topbar-inner">
+          <a href="#" aria-label="QPM — Quran Pustaka Melayu" className="qpm-brand">
+            <span className="brand-mark"><BookOpen size={22} strokeWidth={1.7} aria-hidden="true" /></span>
+            <span><strong>QPM</strong><span>Quran Pustaka Melayu</span></span>
+          </a>
+          <div className="topbar-actions">
+            <button type="button" className="qpm-button small" aria-controls="senarai-surah"
+              aria-expanded={isMobile ? mobileSidebar : state.sidebarOpen}
+              onClick={() => isMobile ? setMobileSidebar(open => !open) : toggleSidebar()}>
+              <PanelLeft size={17} /><span>Surah</span>
+            </button>
+            {admin ? <DropdownMenu>
+              <DropdownMenuTrigger asChild><button type="button" className="qpm-button small"><Settings size={16} /><span>Pentadbir</span></button></DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="qpm-menu">
+                <DropdownMenuItem onSelect={exportData}><Download />Eksport Data</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setImportOpen(true)}><Upload />Import Data</DropdownMenuItem>
+                <DropdownMenuItem onSelect={async () => {
+                  if (window.confirm('Padam semua rekod daripada pangkalan data untuk semua pembaca?') && await records.clearData()) toast.success('Semua rekod dipadam');
+                }}><Trash2 />Padam Semua Data</DropdownMenuItem>
+                <DropdownMenuItem onSelect={async () => {
+                  try { await records.logout(); toast.success('Anda telah log keluar'); }
+                  catch { toast.error('Log keluar gagal. Sila cuba lagi.'); }
+                }}><LogOut />Log keluar</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu> : <button type="button" className="qpm-button small" onClick={() => setLoginOpen(true)}><LogIn size={16} /><span>Log masuk</span></button>}
           </div>
         </div>
-      </main>
+      </header>
 
-      {/* Import Dialog */}
-      <Dialog open={isImportDialogOpen} onOpenChange={setIsImportDialogOpen}>
-        <DialogContent 
-          className="max-w-2xl border-[#d4af37]/30"
-          style={{ 
-            background: 'linear-gradient(135deg, #1b263b 0%, #0d1b2a 100%)',
-            backdropFilter: 'blur(20px)'
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle className="text-[#e0e1dd] flex items-center space-x-2">
-              <Upload className="w-5 h-5 text-[#d4af37]" />
-              <span>Import Data</span>
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 pt-4">
-            <p className="text-sm text-[#778da9]">
-              Semak data sebelum mengimport. Import menggantikan rekod dalam pangkalan data dan menerbitkannya kepada semua pembaca.
-            </p>
-            <Button variant="outline" onClick={fillFromBrowser} disabled={isImporting}>
-              Isi dengan data lama dalam pelayar ini
-            </Button>
-            <Textarea
-              value={importText}
-              onChange={(e) => setImportText(e.target.value)}
-              placeholder="Tampal data JSON di sini..."
-              rows={10}
-              className="bg-[#0d1b2a]/50 border-[#d4af37]/30 text-[#e0e1dd] 
-                placeholder:text-[#778da9]/50 focus:border-[#d4af37] font-mono text-sm"
-            />
-            <div className="flex space-x-3">
-              <Button 
-                variant="outline"
-                onClick={() => setIsImportDialogOpen(false)}
-                className="flex-1 border-[#d4af37]/30 text-[#e0e1dd] hover:bg-[#d4af37]/10"
-              >
-                Batal
-              </Button>
-              <Button 
-                onClick={handleImport}
-                disabled={!importText.trim() || isImporting}
-                className="flex-1 bg-gradient-to-r from-[#d4af37] to-[#b8960c] 
-                  hover:from-[#e5c048] hover:to-[#c9a71d] text-[#0d1b2a] font-semibold
-                  disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Import
-              </Button>
+      <div className={`qpm-container qpm-layout ${state.sidebarOpen ? '' : 'qpm-wide'}`}>
+        <Sidebar surahs={state.surahs} selectedSurahId={state.selectedSurahId}
+          desktopOpen={state.sidebarOpen} mobileOpen={mobileSidebar} userMode={state.userMode}
+          onCloseMobile={() => setMobileSidebar(false)} onSelectSurah={records.setSelectedSurahId}
+          onAddSurah={records.addSurah} onUpdateSurah={records.updateSurah} onDeleteSurah={records.deleteSurah}
+          onReorderSurahs={records.reorderSurahs} />
+        <main className="qpm-main">
+          <section className="qpm-cover" aria-labelledby="site-title">
+            <div className="cover-copy">
+              <h1 id="site-title">Quran<br />Pustaka Melayu</h1>
+              <p>Baca dalam Melayu Moden, Melayu Klasik dan Teks Arab.</p>
+              <a className="cover-link" href="#bacaan">Mula membaca <ArrowDown size={14} aria-hidden="true" /></a>
             </div>
-          </div>
+            <img src={mosquePhoto} alt="" className="cover-photo" width="640" height="1200" fetchPriority="high" />
+          </section>
+
+          {records.loadError && <div className="qpm-notice" role="alert">
+            Pangkalan data tidak dapat dimuatkan. Rekod contoh dipaparkan sementara.
+            <button type="button" className="qpm-button small" onClick={() => window.location.reload()}>Cuba lagi</button>
+          </div>}
+
+          {records.isLoaded ? <VerseDisplay surah={selectedSurah}
+            translationMode={state.translationMode} viewMode={state.viewMode} userMode={state.userMode}
+            onTranslationModeChange={records.setTranslationMode} onViewModeChange={records.setViewMode}
+            onAddVerse={records.addVerse} onUpdateVerse={records.updateVerse} onDeleteVerse={records.deleteVerse}
+            onReorderVerses={records.reorderVerses} onCopyAllVerses={records.copyAllVerses} />
+            : <p id="bacaan" role="status" className="reader-empty compact">Memuatkan bacaan…</p>}
+
+          <footer className="qpm-footer">
+            <strong>Diselenggarakan Oleh Si Pusak Puteh</strong>
+            <span><a href="https://commons.wikimedia.org/wiki/File:Interior_of_Masjid_Negara,_2023_(05).jpg">Foto Masjid Negara oleh Bahnfrend</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> (dipangkas)</span>
+          </footer>
+        </main>
+      </div>
+
+      <LoginDialog isOpen={loginOpen} onClose={() => setLoginOpen(false)} onLogin={async (username, password) => {
+        const signedIn = await records.login(username, password);
+        if (signedIn) toast.success('Anda telah log masuk');
+        return signedIn;
+      }} />
+
+      <Dialog open={importOpen} onOpenChange={setImportOpen}>
+        <DialogContent className="qpm-dialog">
+          <DialogHeader><DialogTitle>Import Data</DialogTitle></DialogHeader>
+          <form className="qpm-form" onSubmit={event => { event.preventDefault(); void importData(); }}>
+            <p>Import menggantikan rekod dalam pangkalan data dan menerbitkannya kepada semua pembaca.</p>
+            <button type="button" className="qpm-button" disabled={importing} onClick={() => {
+              const saved = readBrowserRecords();
+              if (saved === null) toast.error('Tiada data lama dalam pelayar ini.');
+              else setImportText(JSON.stringify(saved, null, 2));
+            }}>Isi dengan data lama dalam pelayar ini</button>
+            <label htmlFor="qpm-import">Data JSON</label>
+            <textarea id="qpm-import" rows={8} value={importText} onChange={event => setImportText(event.target.value)} />
+            <button type="submit" className="qpm-button primary" disabled={!importText.trim() || importing}>{importing ? 'Mengimport…' : 'Import Data'}</button>
+          </form>
         </DialogContent>
       </Dialog>
-
-      {/* Decorative Background Elements */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        {/* Top right decoration */}
-        <div className="absolute -top-20 -right-20 w-96 h-96 rounded-full 
-          bg-gradient-to-br from-[#d4af37]/5 to-transparent blur-3xl" />
-        
-        {/* Bottom left decoration */}
-        <div className="absolute -bottom-20 -left-20 w-96 h-96 rounded-full 
-          bg-gradient-to-tr from-[#2d6a4f]/5 to-transparent blur-3xl" />
-        
-        {/* Center subtle glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 
-          w-[800px] h-[800px] rounded-full bg-gradient-radial from-[#d4af37]/3 to-transparent blur-3xl" />
-      </div>
-
-      {/* Keyboard Shortcuts Hint */}
-      <div className="fixed bottom-4 right-4 z-50 hidden lg:block">
-        <div className="px-4 py-2 rounded-lg bg-[#1b263b]/80 border border-[#d4af37]/20 
-          backdrop-blur-sm text-xs text-[#778da9]">
-          <span className="text-[#d4af37]">Ctrl+B</span> Toggle Sidebar
-        </div>
-      </div>
-    </div>
+    </>
   );
 }
 

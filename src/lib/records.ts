@@ -8,6 +8,7 @@ const verse = z.object({
   number,
   modernMalay: z.string(),
   classicalMalay: z.string(),
+  arabicText: z.string().optional(),
 });
 
 function uniqueIds(records: { id: string }[]) {

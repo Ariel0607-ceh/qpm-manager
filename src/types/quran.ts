@@ -5,6 +5,7 @@ export interface Verse {
   number: number;
   modernMalay: string;
   classicalMalay: string;
+  arabicText?: string;
 }
 
 export interface Surah {
@@ -17,7 +18,7 @@ export interface Surah {
   updatedAt: number;
 }
 
-export type TranslationMode = 'modern' | 'classical';
+export type TranslationMode = 'modern' | 'classical' | 'arabic';
 export type ViewMode = 'block' | 'continuous';
 export type UserMode = 'user' | 'admin';
 
