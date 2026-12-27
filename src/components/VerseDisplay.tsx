@@ -7,7 +7,7 @@ import { AlignJustify, BookOpen, Check, Copy, GripVertical, List, Minus, Pencil,
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { formatVerseCopy, getVerseText, readingModes } from '@/lib/verse-text';
+import { comparisonOrder, formatVerseCopy, getVerseText, readingModes } from '@/lib/verse-text';
 import type { Surah, TranslationMode, UserMode, Verse, ViewMode } from '@/types/quran';
 
 interface VerseDisplayProps {
@@ -29,22 +29,22 @@ interface VerseRowProps {
   text: string;
   arabic: boolean;
   admin: boolean;
-  alternate?: { title: string; text: string };
   onEdit: () => void;
   onDelete: () => void;
 }
 
-function VerseRow({ verse, text, arabic, admin, alternate, onEdit, onDelete }: VerseRowProps) {
+function VerseText({ text, arabic }: { text: string; arabic: boolean }) {
+  return text.trim()
+    ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'}>{text}</p>
+    : <p className="verse-missing">{arabic ? 'Teks Arab belum ditambah.' : 'Terjemahan belum ditambah.'}</p>;
+}
+
+function VerseRow({ verse, text, arabic, admin, onEdit, onDelete }: VerseRowProps) {
   const drag = useSortable({ id: verse.id, disabled: !admin });
   return (
     <li ref={drag.setNodeRef} className="verse-row" style={{ transform: CSS.Transform.toString(drag.transform), transition: drag.transition, opacity: drag.isDragging ? 0.55 : undefined }}>
       <span className="verse-number" aria-label={`Ayat ${verse.number}`}>{verse.number}</span>
-      <div>
-        {text.trim()
-          ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'}>{text}</p>
-          : <p className="verse-missing">{arabic ? 'Teks Arab belum ditambah.' : 'Terjemahan belum ditambah.'}</p>}
-        {alternate?.text.trim() && <p className="verse-alternate"><strong>{alternate.title}</strong> {alternate.text}</p>}
-      </div>
+      <VerseText text={text} arabic={arabic} />
       {admin && (
         <div className="verse-actions">
           <button type="button" className="qpm-icon" aria-label={`Susun ayat ${verse.number}`} ref={drag.setActivatorNodeRef} {...drag.attributes} {...drag.listeners}><GripVertical size={16} /></button>
@@ -54,6 +54,20 @@ function VerseRow({ verse, text, arabic, admin, alternate, onEdit, onDelete }: V
       )}
     </li>
   );
+}
+
+type ReadableVerse = { verse: Verse; text: string };
+
+function ContinuousReading({ verses, arabic, alignment }: {
+  verses: ReadableVerse[]; arabic: boolean; alignment: 'start' | 'center' | 'end' | 'justify';
+}) {
+  return <div className="continuous-reading">
+    {verses.length
+      ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'} style={{ textAlign: alignment, maxWidth: 'none' }}>
+          {verses.map(({ verse, text }) => <span key={verse.id}>{!arabic && <sup>{verse.number}</sup>}{text}{arabic && <sup>{verse.number}</sup>}{' '}</span>)}
+        </p>
+      : <p className="verse-missing">Belum ada teks dalam pilihan bacaan ini.</p>}
+  </div>;
 }
 
 function ReadingTabs() {
@@ -97,11 +111,15 @@ export function VerseDisplay({
   const verses = surah.verses;
   const readable = verses.map(verse => ({ verse, text: getVerseText(surah.id, verse, translationMode) }));
   const nonempty = readable.filter(({ text }) => text.trim());
-  const alternateMode = translationMode === 'modern' ? 'classical' : 'modern';
+  const comparison = compare ? comparisonOrder.map(mode => ({
+    mode,
+    verses: verses.map(verse => ({ verse, text: getVerseText(surah.id, verse, mode) })),
+  })) : null;
+  const canCopy = comparison ? comparison.some(section => section.verses.some(({ text }) => text.trim())) : nonempty.length > 0;
 
   async function copy() {
     if (!surah) return;
-    const { plainText, htmlText } = formatVerseCopy(surah, translationMode);
+    const { plainText, htmlText } = formatVerseCopy(surah, compare ? comparisonOrder : [translationMode]);
     if (!plainText) return;
     try {
       try {
@@ -152,7 +170,10 @@ export function VerseDisplay({
         <p className="reader-arabic-name" lang={/\p{Script=Arabic}/u.test(surah.nameArabicRumi) ? 'ar' : 'ms'} dir="auto">{surah.nameArabicRumi}</p>
       </div>
 
-      <Tabs value={translationMode} onValueChange={value => onTranslationModeChange(value as TranslationMode)}>
+      <Tabs value={translationMode} onValueChange={value => {
+        setCompare(false);
+        onTranslationModeChange(value as TranslationMode);
+      }}>
         <div className="reader-toolbar">
           <ReadingTabs />
         <div className="reader-tools" aria-label="Tetapan bacaan">
@@ -169,9 +190,9 @@ export function VerseDisplay({
             <option value="start">Jajar mula</option><option value="center">Tengah</option>
             <option value="end">Jajar akhir</option><option value="justify">Rata penuh</option>
           </select>}
-          {!arabic && viewMode === 'block' && <button type="button" className="qpm-button small" aria-pressed={compare} onClick={() => setCompare(value => !value)}>Banding</button>}
-          <button type="button" className="qpm-button small" disabled={!nonempty.length} onClick={copy}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'Disalin' : 'Salin'}</button>
-          {admin && <button type="button" className="qpm-button primary small" onClick={() => setEdit({ id: null, text: '', mode: translationMode })}><Plus size={15} />Tambah ayat</button>}
+          <button type="button" className="qpm-button small" aria-pressed={compare} onClick={() => setCompare(value => !value)}>Banding</button>
+          <button type="button" className="qpm-button small" disabled={!canCopy} onClick={copy}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'Disalin' : 'Salin'}</button>
+          {admin && !compare && <button type="button" className="qpm-button primary small" onClick={() => setEdit({ id: null, text: '', mode: translationMode })}><Plus size={15} />Tambah ayat</button>}
         </div>
       </div>
 
@@ -179,20 +200,25 @@ export function VerseDisplay({
       {!verses.length
         ? <p className="reader-empty compact">Belum ada ayat untuk surah ini.</p>
         : <div style={{ '--reading-step': size } as React.CSSProperties}>
-          {viewMode === 'continuous'
-            ? <div className="continuous-reading">
-                {nonempty.length
-                  ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'} style={{ textAlign: alignment, maxWidth: 'none' }}>
-                      {nonempty.map(({ verse, text }) => <span key={verse.id}>{!arabic && <sup>{verse.number}</sup>}{text}{arabic && <sup>{verse.number}</sup>}{' '}</span>)}
-                    </p>
-                  : <p className="verse-missing">Belum ada teks dalam pilihan bacaan ini.</p>}
-              </div>
+          {comparison ? <div className="comparison" aria-label="Perbandingan teks surah">
+            {comparison.map(({ mode, verses: sectionVerses }) => <section className="comparison-section" key={mode}>
+              <h3>{readingModes[mode]}</h3>
+              {viewMode === 'continuous'
+                ? <ContinuousReading verses={sectionVerses.filter(({ text }) => text.trim())} arabic={mode === 'arabic'} alignment={alignment} />
+                : <ol className="verse-list">
+                    {sectionVerses.map(({ verse, text }) => <li className="verse-row" key={verse.id}>
+                      <span className="verse-number" aria-label={`Ayat ${verse.number}`}>{verse.number}</span>
+                      <VerseText text={text} arabic={mode === 'arabic'} />
+                    </li>)}
+                  </ol>}
+            </section>)}
+          </div> : viewMode === 'continuous'
+            ? <ContinuousReading verses={nonempty} arabic={arabic} alignment={alignment} />
             : <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={reorder}>
                 <SortableContext items={verses.map(verse => verse.id)} strategy={verticalListSortingStrategy}>
                   <ol className="verse-list">
                     {readable.map(({ verse, text }) => (
                       <VerseRow key={verse.id} verse={verse} text={text} arabic={arabic} admin={admin}
-                        alternate={!arabic && compare ? { title: readingModes[alternateMode], text: getVerseText(surah.id, verse, alternateMode) } : undefined}
                         onEdit={() => setEdit({ id: verse.id, text, mode: translationMode })}
                         onDelete={async () => {
                           if (window.confirm(`Padam ayat ${verse.number} bagi surah ini?`) && await onDeleteVerse(surah.id, verse.id)) toast.success('Ayat dipadam');

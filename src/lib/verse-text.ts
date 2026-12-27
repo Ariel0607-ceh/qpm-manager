@@ -6,6 +6,8 @@ export const readingModes = {
   arabic: 'Teks Arab',
 } satisfies Record<TranslationMode, string>;
 
+export const comparisonOrder = ['arabic', 'modern', 'classical'] as const;
+
 export const verseField = {
   modern: 'modernMalay',
   classical: 'classicalMalay',
@@ -31,16 +33,24 @@ export function getVerseText(surahId: string, verse: Verse, mode: TranslationMod
   return verse[verseField[mode]];
 }
 
-export function formatVerseCopy(surah: Surah, mode: TranslationMode) {
-  const verses = surah.verses.map(verse => ({ number: verse.number, text: getVerseText(surah.id, verse, mode) }))
-    .filter(verse => verse.text.trim());
-  const arabic = mode === 'arabic';
-  const plainText = verses.map(verse => arabic ? `${verse.text} (${verse.number})` : `${verse.number} ${verse.text}`).join(' ');
+export function formatVerseCopy(surah: Surah, modes: readonly TranslationMode[]) {
   const escapeHtml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  const htmlVerses = verses.map(verse => {
-    const number = `<sup>${verse.number}</sup>`;
-    return arabic ? `${escapeHtml(verse.text)} ${number}` : `${number} ${escapeHtml(verse.text)}`;
-  }).join(' ');
-  const htmlText = `<html><body dir="${arabic ? 'rtl' : 'ltr'}" lang="${arabic ? 'ar' : 'ms'}" style="font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.8;">${htmlVerses}</body></html>`;
+  const sections = modes.map(mode => {
+    const verses = surah.verses.map(verse => ({ number: verse.number, text: getVerseText(surah.id, verse, mode) }))
+      .filter(verse => verse.text.trim());
+    const arabic = mode === 'arabic';
+    const heading = modes.length > 1 ? readingModes[mode] : '';
+    const text = verses.map(verse => arabic ? `${verse.text} (${verse.number})` : `${verse.number} ${verse.text}`).join(' ');
+    const html = verses.map(verse => {
+      const number = `<sup>${verse.number}</sup>`;
+      return arabic ? `${escapeHtml(verse.text)} ${number}` : `${number} ${escapeHtml(verse.text)}`;
+    }).join(' ');
+    return {
+      plain: text && [heading, text].filter(Boolean).join('\n'),
+      html: html && `${heading ? `<h2>${heading}</h2>` : ''}<p dir="${arabic ? 'rtl' : 'ltr'}" lang="${arabic ? 'ar' : 'ms'}">${html}</p>`,
+    };
+  });
+  const plainText = sections.map(section => section.plain).filter(Boolean).join('\n\n');
+  const htmlText = `<html><body style="font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.8;">${sections.map(section => section.html).join('')}</body></html>`;
   return { plainText, htmlText };
 }

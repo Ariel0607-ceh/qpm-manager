@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, BookOpen, Download, LogIn, LogOut, PanelLeft, Settings, Trash2, Upload } from 'lucide-react';
+import { ArrowDown, BookOpen, Download, LogIn, LogOut, Moon, PanelLeft, Settings, Sun, Trash2, Upload } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -9,7 +9,6 @@ import { LoginDialog } from '@/components/LoginDialog';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { readBrowserRecords, useQpmRecords } from '@/hooks/useQpmRecords';
 import { defaultSurahs } from '@/types/quran';
-import mosquePhoto from '@/assets/masjid-negara.webp';
 
 function App() {
   const records = useQpmRecords();
@@ -20,9 +19,15 @@ function App() {
   const [importing, setImporting] = useState(false);
   const [mobileSidebar, setMobileSidebar] = useState(false);
   const [exampleOpen, setExampleOpen] = useState(false);
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark');
   const isMobile = useIsMobile();
   const admin = state.userMode === 'admin';
   const selectedSurah = records.getSelectedSurah();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#15221d' : '#fbfcf5');
+  }, [dark]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -72,6 +77,14 @@ function App() {
             <span><strong>QPM</strong><span>Quran Pustaka Melayu</span></span>
           </a>
           <div className="topbar-actions">
+            <button type="button" className="qpm-button small theme-toggle" aria-label="Mod gelap" aria-pressed={dark}
+              title={dark ? 'Tukar ke mod cerah' : 'Tukar ke mod gelap'} onClick={() => {
+                const next = !dark;
+                setDark(next);
+                try { localStorage.setItem('qpm-theme', next ? 'dark' : 'light'); } catch { /* Preference is optional. */ }
+              }}>
+              {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+            </button>
             <button type="button" className="qpm-button small" aria-controls="senarai-surah"
               aria-expanded={isMobile ? mobileSidebar : state.sidebarOpen}
               onClick={() => isMobile ? setMobileSidebar(open => !open) : toggleSidebar()}>
@@ -104,11 +117,10 @@ function App() {
         <main className="qpm-main">
           <section className="qpm-cover" aria-labelledby="site-title">
             <div className="cover-copy">
-              <h1 id="site-title">Quran<br />Pustaka Melayu</h1>
+              <h1 id="site-title">Quran Pustaka Melayu</h1>
               <p>Baca dalam Melayu Moden, Melayu Klasik dan Teks Arab.</p>
               <a className="cover-link" href="#bacaan">Mula membaca <ArrowDown size={14} aria-hidden="true" /></a>
             </div>
-            <img src={mosquePhoto} alt="" className="cover-photo" width="640" height="1200" fetchPriority="high" />
           </section>
 
           {records.loadError && <div className="qpm-notice" role="alert">
@@ -129,7 +141,6 @@ function App() {
 
           <footer className="qpm-footer">
             <strong>Diselenggarakan Oleh Si Pusak Puteh</strong>
-            <span><a href="https://commons.wikimedia.org/wiki/File:Interior_of_Masjid_Negara,_2023_(05).jpg">Foto Masjid Negara oleh Bahnfrend</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> (dipangkas)</span>
           </footer>
         </main>
       </div>
