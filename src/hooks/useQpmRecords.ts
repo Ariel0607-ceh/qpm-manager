@@ -14,7 +14,7 @@ function initialState(): AppState {
     return {
       ...defaults,
       selectedSurahId: typeof saved?.selectedSurahId === 'string' ? saved.selectedSurahId : defaults.selectedSurahId,
-      translationMode: ['classical', 'arabic'].includes(saved?.translationMode) ? saved.translationMode : 'modern',
+      translationMode: ['modern', 'classical', 'arabic'].includes(saved?.translationMode) ? saved.translationMode : defaults.translationMode,
       viewMode: saved?.viewMode === 'continuous' ? 'continuous' : 'block',
       sidebarOpen: saved?.sidebarOpen !== false,
     };

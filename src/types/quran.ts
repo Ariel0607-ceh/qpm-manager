@@ -13,6 +13,7 @@ export interface Surah {
   number: number;
   nameMalay: string;      // Nama Surah dalam Bahasa Melayu
   nameArabicRumi: string; // Nama Surah dalam Arab (Rumi/Latin)
+  bismillah?: string;
   verses: Verse[];
   createdAt: number;
   updatedAt: number;
@@ -120,7 +121,7 @@ export const defaultSurahs: Surah[] = [
 export const getInitialState = (): AppState => ({
   surahs: defaultSurahs,
   selectedSurahId: defaultSurahs[0]?.id || null,
-  translationMode: 'modern',
+  translationMode: 'arabic',
   viewMode: 'block',
   sidebarOpen: true,
   userMode: 'user'

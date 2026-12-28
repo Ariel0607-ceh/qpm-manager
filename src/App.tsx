@@ -145,6 +145,8 @@ function App() {
 
           <footer className="qpm-footer">
             <strong>Diselenggarakan Oleh Si Pusak Puteh</strong>
+            <p>Teks Quran Uthmani © 2007–2021 <a href="https://tanzil.net/">Tanzil Project</a> · <a href="https://tanzil.net/docs/Text_License">CC BY 3.0</a></p>
+            <p>Warna tajwid berdasarkan anotasi <a href="https://github.com/cpfair/quran-tajweed">Collin Fair</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
           </footer>
         </main>
       </div>

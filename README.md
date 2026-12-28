@@ -2,7 +2,7 @@
 
 QPM serves a public collection from Neon Postgres. The Vercel function at `/api/qpm` saves records and manages admin sessions. Readers can browse Melayu Moden, Melayu Klasik, and Teks Arab without signing in. Saving, importing, and clearing records require the admin login.
 
-The Arabic starter text was verified against [Al-Fatihah](https://quran.com/al-fatihah/1-7) and [Al-Baqarah 1–3](https://quran.com/al-baqarah/1-3). The reader follows the system theme on first visit and remembers a manually selected theme in the browser.
+The full Arabic collection uses [Tanzil Uthmani 1.1](https://tanzil.net/download/) with pause marks, sajdah signs, and rubʿ al-ḥizb signs enabled. The Arabic text is preserved verbatim. The optional tajweed colors use [Collin Fair’s annotations](https://github.com/cpfair/quran-tajweed/tree/496f71cd191da00fa2a37ded79dbbddb033bb0ad), aligned to that Tanzil edition and loaded only for the selected surah. See [source and license notices](public/tajweed/SOURCES.txt). The reader follows the system theme on first visit and remembers a manually selected theme in the browser.
 
 For local development, copy `.env.example` to `.env.local`, use a pooled `DATABASE_URL` from a development branch, and set a randomly generated `QPM_ADMIN_PASSWORD` of at least 20 characters. Run `npm ci` and `npm run dev`. Apply `db/001_records.sql` when setting up an empty database. Set the database URL and admin password as server-side environment variables on Vercel. Preview deployments should use a separate Neon branch.
 
