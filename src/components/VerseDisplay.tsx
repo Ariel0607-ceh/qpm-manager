@@ -7,7 +7,7 @@ import { AlignJustify, BookOpen, Check, Columns2, Copy, GripVertical, List, Minu
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { comparisonOrder, formatArabicForHafs, formatVerseCopy, getVerseText, readingModes } from '@/lib/verse-text';
+import { comparisonOrder, formatLegacyArabicForHafs, formatVerseCopy, getVerseText, readingModes } from '@/lib/verse-text';
 import type { Surah, TranslationMode, UserMode, Verse, ViewMode } from '@/types/quran';
 
 interface VerseDisplayProps {
@@ -34,9 +34,19 @@ interface VerseRowProps {
   onDelete: () => void;
 }
 
+function ArabicText({ text, edition }: { text: string; edition?: Surah['arabicEdition'] }) {
+  if (edition !== 'kfgqpc-hafs-v3') return formatLegacyArabicForHafs(text);
+
+  return text.split(/(\S+)\u06DA(?=\s|$)/gu).map((part, index) => index % 2 === 0 ? part : (
+    <span key={index} className="waqf-word">
+      {part}<span className="waqf-jim">{'\u00A0\u06DA'}</span>
+    </span>
+  ));
+}
+
 function VerseText({ text, arabic, edition }: { text: string; arabic: boolean; edition?: Surah['arabicEdition'] }) {
   return text.trim()
-    ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'}>{arabic ? formatArabicForHafs(text, edition) : text}</p>
+    ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'}>{arabic ? <ArabicText text={text} edition={edition} /> : text}</p>
     : <p className="verse-missing">{arabic ? 'Teks Arab belum ditambah.' : 'Terjemahan belum ditambah.'}</p>;
 }
 
@@ -77,7 +87,7 @@ function ContinuousReading({ verses, arabic, edition, alignment }: {
     {verses.length
       ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'} style={{ textAlign: alignment, maxWidth: 'none' }}>
           {verses.map(({ verse, text }) => <span key={verse.id}>
-            {arabic ? <>{formatArabicForHafs(text, edition)}<AyahEnd number={verse.number} /></> : <><sup>{verse.number}</sup>{text}</>}{' '}
+            {arabic ? <><ArabicText text={text} edition={edition} /><AyahEnd number={verse.number} /></> : <><sup>{verse.number}</sup>{text}</>}{' '}
           </span>)}
         </p>
       : <p className="verse-missing">Belum ada teks dalam pilihan bacaan ini.</p>}
