@@ -111,9 +111,9 @@ function App() {
 
       <div className={`qpm-container qpm-layout ${state.sidebarOpen ? '' : 'qpm-wide'}`}>
         <section className="qpm-masthead" aria-labelledby="site-title">
-          <img className="masthead-mark" src="/qpm-gold-192.png"
-            srcSet="/qpm-gold-192.png 192w, /qpm-gold-512.png 512w" sizes="(max-width: 767px) 128px, 184px"
-            alt="" width="184" height="184" />
+          <img className="masthead-mark" src="/qpm-gold-512.png"
+            srcSet="/qpm-gold-192.png 192w, /qpm-gold-512.png 512w" sizes="(max-width: 767px) 188px, 280px"
+            alt="" width="280" height="280" />
           <div className="masthead-copy">
             <h1 id="site-title">Quran Pustaka Melayu</h1>
             <p>Melayu Moden, Melayu Klasik dan Teks Arab.</p>

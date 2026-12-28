@@ -77,10 +77,11 @@ function VerseRow({ verse, text, arabic, edition, admin, onEdit, onDelete }: Ver
 type ReadableVerse = { verse: Verse; text: string };
 
 function AyahEnd({ number }: { number: number }) {
-  return <span className="ayah-end" dir="ltr" aria-label={`Ayat ${number}`}>
+  return <span className="ayah-end" data-compact={number >= 100 || undefined} dir="ltr" aria-label={`Ayat ${number}`}>
     <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M24 2c3 5 7 6 12 5 1 6 4 9 10 10-2 4-2 10 0 14-6 1-9 4-10 10-5-1-9 0-12 5-3-5-7-6-12-5-1-6-4-9-10-10 2-4 2-10 0-14 6-1 9-4 10-10 5 1 9 0 12-5Z" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="24" cy="24" r="15" stroke="currentColor" strokeWidth="1" />
+      <circle cx="24" cy="24" r="18.7" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="24" cy="24" r="15.4" stroke="currentColor" strokeWidth="0.8" opacity=".65" />
+      <path d="M24 1.5 27.5 5 24 8.5 20.5 5ZM43 20.5 46.5 24 43 27.5 39.5 24ZM24 39.5 27.5 43 24 46.5 20.5 43ZM5 20.5 8.5 24 5 27.5 1.5 24Z" fill="currentColor" />
     </svg>
     <span aria-hidden="true">{number}</span>
   </span>;
