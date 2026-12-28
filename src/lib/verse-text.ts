@@ -34,7 +34,10 @@ export function getVerseText(surahId: string, verse: Verse, mode: TranslationMod
 }
 
 export function formatArabicForHafs(text: string, edition: Surah['arabicEdition']) {
-  if (edition === 'kfgqpc-hafs-v3') return text;
+  if (edition === 'kfgqpc-hafs-v3') {
+    // Give the waqf jim its own space at the end of the word without letting it wrap alone.
+    return text.replace(/(\S)\u06DA(?=\s|$)/gu, '$1\u00A0\u06DA');
+  }
   // Adapt legacy Tanzil records to the older Hafs web font.
   return text
     .replace(/\u064B(?=\u06E2)/g, '\u064E')
