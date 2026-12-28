@@ -152,9 +152,6 @@
 .masthead-mark { display: block; width: clamp(216px, 23vw, 280px); height: auto; aspect-ratio: 1; object-fit: contain; filter: brightness(1.17) drop-shadow(0 0 6px #f5c87385) drop-shadow(0 0 20px #d2984c6b); }
 .masthead-copy h1 { margin: 0; font: 500 clamp(36px, 4.5vw, 57px)/1.07 var(--display); letter-spacing: -.045em; text-wrap: balance; }
 .masthead-copy p { color: #e1cda9; margin-top: 13px; font-size: 14px; }
-.masthead-jump { display: grid; flex: none; place-items: center; border: 1px solid #b0915a; width: 44px; height: 44px; border-radius: 50%; color: #fff1d5; }
-.masthead-jump:hover { background: #513a20; }
-.masthead-jump:focus-visible { outline-color: #fff1d5; }
 
 .reader, #bacaan { scroll-margin-top: calc(var(--topbar) + env(safe-area-inset-top, 0px) + 15px); }
 .qpm-notice + .reader { margin-top: 16px; }
@@ -237,7 +234,6 @@
   .masthead-mark { width: clamp(158px, 48vw, 188px); }
   .masthead-copy h1 { font-size: clamp(30px, 8vw, 46px); }
   .masthead-copy p { margin-top: 9px; font-size: 12px; }
-  .masthead-jump { display: none; }
   .reader-heading { margin-bottom: 10px; }
   .reader-heading h2 { font-size: clamp(31px, 9vw, 46px); }
   .reader-toolbar { align-items: stretch; flex-direction: column; }

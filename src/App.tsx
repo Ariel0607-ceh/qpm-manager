@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, BookOpen, Download, List, LogIn, LogOut, Moon, PanelLeft, Settings, Sun, Trash2, Upload } from 'lucide-react';
+import { BookOpen, Download, List, LogIn, LogOut, Moon, PanelLeft, Settings, Sun, Trash2, Upload } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -118,7 +118,6 @@ function App() {
             <h1 id="site-title">Quran Pustaka Melayu</h1>
             <p>Melayu Moden, Melayu Klasik dan Teks Arab.</p>
           </div>
-          <a className="masthead-jump" href="#bacaan" aria-label="Terus ke bacaan"><ArrowDown size={19} aria-hidden="true" /></a>
         </section>
         <Sidebar surahs={state.surahs} selectedSurahId={state.selectedSurahId} isMobile={isMobile}
           desktopOpen={state.sidebarOpen} mobileOpen={mobileSidebar} userMode={state.userMode}
