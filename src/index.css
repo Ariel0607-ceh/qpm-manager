@@ -196,7 +196,7 @@
 .reading-panel { margin-top: 0; }
 .continuous-reading { padding: 18px clamp(15px, 4vw, 34px); }
 .continuous-reading sup { color: var(--accent-ink); margin-inline: .2em; font: 700 .55em 'DM Sans', system-ui, sans-serif; }
-.ayah-end { position: relative; display: inline-block; width: 1.12em; height: 1.12em; vertical-align: -.17em; margin-inline: .24em .20em; color: var(--accent-ink); line-height: 1; unicode-bidi: isolate; }
+.ayah-end { position: relative; display: inline-block; width: 1.12em; height: 1.12em; vertical-align: -.27em; margin-inline: .24em .20em; color: var(--accent-ink); line-height: 1; unicode-bidi: isolate; }
 .ayah-end svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ayah-end > span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 .45em/1 'DM Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 .ayah-end[data-compact] > span { font-size: .37em; }
