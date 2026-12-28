@@ -145,24 +145,24 @@ export function useQpmRecords() {
   }, []);
 
   // CRUD Operations for Surahs
-  const addSurah = useCallback((nameMalay: string, nameArabicRumi: string) => {
+  const addSurah = useCallback((nameMalay: string, nameArabicRumi: string, nameMeaningMalay?: string) => {
     const id = `surah-${crypto.randomUUID()}`;
     const now = Date.now();
     return saveRecords(prev => ({
       ...prev,
       surahs: [...prev.surahs, {
-        id, nameMalay, nameArabicRumi, number: prev.surahs.length + 1,
+        id, nameMalay, nameArabicRumi, nameMeaningMalay, number: prev.surahs.length + 1,
         verses: [], createdAt: now, updatedAt: now,
       }],
       selectedSurahId: id,
     }));
   }, [saveRecords]);
 
-  const updateSurah = useCallback((id: string, nameMalay: string, nameArabicRumi: string) => {
+  const updateSurah = useCallback((id: string, nameMalay: string, nameArabicRumi: string, nameMeaningMalay?: string) => {
     return saveRecords(prev => ({
       ...prev,
       surahs: prev.surahs.map(s =>
-        s.id === id ? { ...s, nameMalay, nameArabicRumi, updatedAt: Date.now() } : s
+        s.id === id ? { ...s, nameMalay, nameArabicRumi, nameMeaningMalay, updatedAt: Date.now() } : s
       )
     }));
   }, [saveRecords]);

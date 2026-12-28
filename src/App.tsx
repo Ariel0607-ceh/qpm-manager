@@ -27,7 +27,7 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1b1622' : '#f7f4ef');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#11100e' : '#f7f4ef');
   }, [dark]);
 
   useEffect(() => {
@@ -74,7 +74,7 @@ function App() {
       <header className="qpm-topbar">
         <div className="qpm-container qpm-topbar-inner">
           <a href="#" aria-label="QPM — Quran Pustaka Melayu" className="qpm-brand">
-            <img className="brand-mark" src="/qpm-mark.svg" alt="" width="42" height="42" />
+            <img className="brand-mark" src="/qpm-gold-192.png" alt="" width="48" height="48" />
             <span><strong>QPM</strong><span>Quran Pustaka Melayu</span></span>
           </a>
           <div className="topbar-actions">

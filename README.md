@@ -4,7 +4,7 @@ QPM serves a public collection from Neon Postgres. The Vercel function at `/api/
 
 The Mushaf Madinah collection uses the verse text and matching TrueType font from the official King Fahd Complex Hafs 3.0 package. The reader keeps each verse's original marks and uses QPM's Western-number ornaments for the verse endings. Legacy Tanzil Uthmani 1.1 records can still be read. [Hafs 3.0 release](https://qurancomplex.gov.sa/fonts/hafs) · [Mushaf usage rights](https://qurancomplex.gov.sa/mushaf-printing) · [Tanzil license](public/tanzil-license.txt)
 
-The reader follows the system theme on first visit and remembers a manually selected theme in the browser.
+The reader opens in the dark theme by default and remembers the reader's theme choice in the browser. The surah index and reading headings use Malay chapter metadata from Quran Foundation. [Malay surah list](https://quran.com/ms/surahs)
 
 For local development, copy `.env.example` to `.env.local`, use a pooled `DATABASE_URL` from a development branch, and set a randomly generated `QPM_ADMIN_PASSWORD` of at least 20 characters. Run `npm ci` and `npm run dev`. Apply `db/001_records.sql` when setting up an empty database. Set the database URL and admin password as server-side environment variables on Vercel. Preview deployments should use a separate Neon branch.
 

@@ -11,8 +11,9 @@ export interface Verse {
 export interface Surah {
   id: string;
   number: number;
-  nameMalay: string;      // Nama Surah dalam Bahasa Melayu
-  nameArabicRumi: string; // Nama Surah dalam Arab (Rumi/Latin)
+  nameMalay: string; // Nama Rumi dalam rekod sedia ada
+  nameArabicRumi: string; // Nama Arab dalam rekod sedia ada
+  nameMeaningMalay?: string;
   arabicEdition?: 'kfgqpc-hafs-v3';
   bismillah?: string;
   verses: Verse[];

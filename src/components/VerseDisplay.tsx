@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { comparisonOrder, formatLegacyArabicForHafs, formatVerseCopy, getVerseText, readingModes } from '@/lib/verse-text';
+import { getMalaySurahName } from '@/lib/surah-names';
 import type { Surah, TranslationMode, UserMode, Verse, ViewMode } from '@/types/quran';
 
 interface VerseDisplayProps {
@@ -139,6 +140,7 @@ export function VerseDisplay({
   }
 
   const verses = surah.verses;
+  const malayName = getMalaySurahName(surah);
   const readable = verses.map(verse => ({ verse, text: getVerseText(surah.id, verse, translationMode) }));
   const nonempty = readable.filter(({ text }) => text.trim());
   const comparison = compare ? comparisonOrder.map(mode => ({
@@ -196,6 +198,7 @@ export function VerseDisplay({
         <div>
           <p className="reader-meta">Surah {surah.number} <span aria-hidden="true">/</span> {verses.length} ayat</p>
           <h2 id="active-surah">{surah.nameMalay}</h2>
+          {malayName && <p className="reader-malay-name">{malayName}</p>}
         </div>
         <p className="reader-arabic-name" lang={/\p{Script=Arabic}/u.test(surah.nameArabicRumi) ? 'ar' : 'ms'} dir="auto">{surah.nameArabicRumi}</p>
       </div>
