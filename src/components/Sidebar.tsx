@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import type { DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -52,6 +52,7 @@ export function Sidebar({
   const [search, setSearch] = useState('');
   const [edit, setEdit] = useState<{ id: string | null; name: string; arabic: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  const sheetTitle = useRef<HTMLHeadingElement>(null);
   const term = search.trim().toLocaleLowerCase();
   const visible = surahs.filter(surah => [surah.nameMalay, surah.nameArabicRumi, String(surah.number)]
     .some(text => text.toLocaleLowerCase().includes(term)));
@@ -93,13 +94,13 @@ export function Sidebar({
       <DialogContent className="qpm-dialog surah-sheet" aria-describedby={undefined}
         onOpenAutoFocus={event => {
           event.preventDefault();
-          document.getElementById('surah-sheet-title')?.focus();
+          sheetTitle.current?.focus();
         }}
         onCloseAutoFocus={event => {
           event.preventDefault();
           document.getElementById('mobile-surah-button')?.focus({ preventScroll: true });
         }}>
-        <DialogHeader><DialogTitle id="surah-sheet-title" tabIndex={-1}>Senarai surah</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle ref={sheetTitle} tabIndex={-1}>Senarai surah</DialogTitle></DialogHeader>
         {index}
       </DialogContent>
     </Dialog> : <aside id="senarai-surah" aria-label="Senarai surah"
