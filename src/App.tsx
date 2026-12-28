@@ -110,6 +110,16 @@ function App() {
       </header>
 
       <div className={`qpm-container qpm-layout ${state.sidebarOpen ? '' : 'qpm-wide'}`}>
+        <section className="qpm-masthead" aria-labelledby="site-title">
+          <img className="masthead-mark" src="/qpm-gold-192.png"
+            srcSet="/qpm-gold-192.png 192w, /qpm-gold-512.png 512w" sizes="(max-width: 767px) 128px, 184px"
+            alt="" width="184" height="184" />
+          <div className="masthead-copy">
+            <h1 id="site-title">Quran Pustaka Melayu</h1>
+            <p>Melayu Moden, Melayu Klasik dan Teks Arab.</p>
+          </div>
+          <a className="masthead-jump" href="#bacaan" aria-label="Terus ke bacaan"><ArrowDown size={19} aria-hidden="true" /></a>
+        </section>
         <Sidebar surahs={state.surahs} selectedSurahId={state.selectedSurahId} isMobile={isMobile}
           desktopOpen={state.sidebarOpen} mobileOpen={mobileSidebar} userMode={state.userMode}
           onCloseMobile={() => setMobileSidebar(false)} onSelectSurah={id => {
@@ -119,14 +129,6 @@ function App() {
           onAddSurah={records.addSurah} onUpdateSurah={records.updateSurah} onDeleteSurah={records.deleteSurah}
           onReorderSurahs={records.reorderSurahs} />
         <main className="qpm-main">
-          <section className="qpm-masthead" aria-labelledby="site-title">
-            <div className="masthead-copy">
-              <h1 id="site-title">Quran Pustaka Melayu</h1>
-              <p>Melayu Moden, Melayu Klasik dan Teks Arab.</p>
-            </div>
-            <a className="masthead-jump" href="#bacaan" aria-label="Terus ke bacaan"><ArrowDown size={19} aria-hidden="true" /></a>
-          </section>
-
           {records.loadError && <div className="qpm-notice" role="alert">
             Pangkalan data tidak dapat dimuatkan. Rekod contoh dipaparkan sementara.
             <button type="button" className="qpm-button small" onClick={() => window.location.reload()}>Cuba lagi</button>
