@@ -13,6 +13,7 @@ export interface Surah {
   number: number;
   nameMalay: string;      // Nama Surah dalam Bahasa Melayu
   nameArabicRumi: string; // Nama Surah dalam Arab (Rumi/Latin)
+  arabicEdition?: 'kfgqpc-hafs-v3';
   bismillah?: string;
   verses: Verse[];
   createdAt: number;

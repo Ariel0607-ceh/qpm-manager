@@ -28,23 +28,24 @@ interface VerseRowProps {
   verse: Verse;
   text: string;
   arabic: boolean;
+  edition?: Surah['arabicEdition'];
   admin: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }
 
-function VerseText({ text, arabic }: { text: string; arabic: boolean }) {
+function VerseText({ text, arabic, edition }: { text: string; arabic: boolean; edition?: Surah['arabicEdition'] }) {
   return text.trim()
-    ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'}>{arabic ? formatArabicForHafs(text) : text}</p>
+    ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'}>{arabic ? formatArabicForHafs(text, edition) : text}</p>
     : <p className="verse-missing">{arabic ? 'Teks Arab belum ditambah.' : 'Terjemahan belum ditambah.'}</p>;
 }
 
-function VerseRow({ verse, text, arabic, admin, onEdit, onDelete }: VerseRowProps) {
+function VerseRow({ verse, text, arabic, edition, admin, onEdit, onDelete }: VerseRowProps) {
   const drag = useSortable({ id: verse.id, disabled: !admin });
   return (
     <li ref={drag.setNodeRef} className="verse-row" style={{ transform: CSS.Transform.toString(drag.transform), transition: drag.transition, opacity: drag.isDragging ? 0.55 : undefined }}>
       <span className="verse-number" aria-label={`Ayat ${verse.number}`}>{verse.number}</span>
-      <VerseText text={text} arabic={arabic} />
+      <VerseText text={text} arabic={arabic} edition={edition} />
       {admin && (
         <div className="verse-actions">
           <button type="button" className="qpm-icon" aria-label={`Susun ayat ${verse.number}`} ref={drag.setActivatorNodeRef} {...drag.attributes} {...drag.listeners}><GripVertical size={16} /></button>
@@ -68,14 +69,15 @@ function AyahEnd({ number }: { number: number }) {
   </span>;
 }
 
-function ContinuousReading({ verses, arabic, alignment }: {
+function ContinuousReading({ verses, arabic, edition, alignment }: {
   verses: ReadableVerse[]; arabic: boolean; alignment: 'start' | 'center' | 'end' | 'justify';
+  edition?: Surah['arabicEdition'];
 }) {
   return <div className="continuous-reading">
     {verses.length
       ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'} style={{ textAlign: alignment, maxWidth: 'none' }}>
           {verses.map(({ verse, text }) => <span key={verse.id}>
-            {arabic ? <>{formatArabicForHafs(text)}<AyahEnd number={verse.number} /></> : <><sup>{verse.number}</sup>{text}</>}{' '}
+            {arabic ? <>{formatArabicForHafs(text, edition)}<AyahEnd number={verse.number} /></> : <><sup>{verse.number}</sup>{text}</>}{' '}
           </span>)}
         </p>
       : <p className="verse-missing">Belum ada teks dalam pilihan bacaan ini.</p>}
@@ -173,7 +175,7 @@ export function VerseDisplay({
   }
 
   return (
-    <section id="bacaan" className="reader" aria-labelledby="active-surah">
+    <section id="bacaan" className="reader" aria-labelledby="active-surah" data-arabic-edition={surah.arabicEdition}>
       <div className="reader-heading">
         <div>
           <p className="reader-meta">Surah {surah.number} <span aria-hidden="true">/</span> {verses.length} ayat</p>
@@ -225,23 +227,23 @@ export function VerseDisplay({
               <h3>{readingModes[mode]}</h3>
               {mode === 'arabic' && surah.bismillah && <p className="reader-bismillah arabic-text" dir="rtl" lang="ar">{surah.bismillah}</p>}
               {viewMode === 'continuous'
-                ? <ContinuousReading verses={sectionVerses.filter(({ text }) => text.trim())} arabic={mode === 'arabic'} alignment={alignment} />
+                ? <ContinuousReading verses={sectionVerses.filter(({ text }) => text.trim())} arabic={mode === 'arabic'} edition={surah.arabicEdition} alignment={alignment} />
                 : <ol className="verse-list">
                     {sectionVerses.map(({ verse, text }) => <li className="verse-row" key={verse.id}>
                       <span className="verse-number" aria-label={`Ayat ${verse.number}`}>{verse.number}</span>
-                      <VerseText text={text} arabic={mode === 'arabic'} />
+                      <VerseText text={text} arabic={mode === 'arabic'} edition={surah.arabicEdition} />
                     </li>)}
                   </ol>}
             </section>)}
           </div> : <>
           {arabic && surah.bismillah && <p className="reader-bismillah arabic-text" dir="rtl" lang="ar">{surah.bismillah}</p>}
           {viewMode === 'continuous'
-            ? <ContinuousReading verses={nonempty} arabic={arabic} alignment={alignment} />
+            ? <ContinuousReading verses={nonempty} arabic={arabic} edition={surah.arabicEdition} alignment={alignment} />
             : <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={reorder}>
                 <SortableContext items={verses.map(verse => verse.id)} strategy={verticalListSortingStrategy}>
                   <ol className="verse-list">
                     {readable.map(({ verse, text }) => (
-                      <VerseRow key={verse.id} verse={verse} text={text} arabic={arabic} admin={admin}
+                      <VerseRow key={verse.id} verse={verse} text={text} arabic={arabic} edition={surah.arabicEdition} admin={admin}
                         onEdit={() => setEdit({ id: verse.id, text, mode: translationMode })}
                         onDelete={async () => {
                           if (window.confirm(`Padam ayat ${verse.number} bagi surah ini?`) && await onDeleteVerse(surah.id, verse.id)) toast.success('Ayat dipadam');
@@ -256,7 +258,7 @@ export function VerseDisplay({
       </Tabs>
 
       <Dialog open={Boolean(edit)} onOpenChange={open => { if (!open && !saving) setEdit(null); }}>
-        <DialogContent className="qpm-dialog">
+        <DialogContent className="qpm-dialog" data-arabic-edition={surah.arabicEdition}>
           <DialogHeader><DialogTitle>{edit?.id ? 'Sunting ayat' : 'Tambah ayat'}</DialogTitle></DialogHeader>
           {edit && <form className="qpm-form" onSubmit={event => { event.preventDefault(); void submit(); }}>
             <label htmlFor="verse-input">{readingModes[edit.mode]}</label>

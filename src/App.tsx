@@ -145,8 +145,14 @@ function App() {
 
           <footer className="qpm-footer">
             <strong>Diselenggarakan Oleh Si Pusak Puteh</strong>
-            <p>Teks Quran Uthmani © 2007–2021 <a href="https://tanzil.net/">Tanzil Project</a> · <a href="https://tanzil.net/docs/Text_License">CC BY 3.0</a></p>
-            <p>Fon KFGQPC Uthmanic Script HAFS disediakan oleh <a href="https://quran.foundation/">Quran Foundation</a>.</p>
+            {selectedSurah?.arabicEdition === 'kfgqpc-hafs-v3' ? (
+              <p>Teks dan fon Mushaf Madinah Hafs 3.0 · <a href="https://qurancomplex.gov.sa/fonts/hafs">King Fahd Glorious Quran Printing Complex</a></p>
+            ) : (
+              <>
+                <p>Teks Quran Uthmani © 2007–2021 <a href="https://tanzil.net/">Tanzil Project</a> · <a href="https://tanzil.net/docs/Text_License">CC BY 3.0</a></p>
+                <p>Fon KFGQPC Uthmanic Script HAFS disediakan oleh <a href="https://quran.foundation/">Quran Foundation</a>.</p>
+              </>
+            )}
           </footer>
         </main>
       </div>

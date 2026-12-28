@@ -33,8 +33,9 @@ export function getVerseText(surahId: string, verse: Verse, mode: TranslationMod
   return verse[verseField[mode]];
 }
 
-export function formatArabicForHafs(text: string) {
-  // Hafs displays a single vowel with the small meem for iqlab.
+export function formatArabicForHafs(text: string, edition: Surah['arabicEdition']) {
+  if (edition === 'kfgqpc-hafs-v3') return text;
+  // Adapt legacy Tanzil records to the older Hafs web font.
   return text
     .replace(/\u064B(?=\u06E2)/g, '\u064E')
     .replace(/\u064C(?=\u06E2)/g, '\u064F')

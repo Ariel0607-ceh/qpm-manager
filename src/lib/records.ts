@@ -20,6 +20,7 @@ export const surahRecords = z.array(z.object({
   number,
   nameMalay: z.string().min(1),
   nameArabicRumi: z.string().min(1),
+  arabicEdition: z.literal('kfgqpc-hafs-v3').optional(),
   bismillah: z.string().optional(),
   verses: z.array(verse).refine(uniqueIds),
   createdAt: z.number().int().nonnegative(),

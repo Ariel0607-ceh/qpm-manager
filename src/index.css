@@ -5,6 +5,14 @@
 @tailwind utilities;
 
 @font-face {
+  font-family: 'KFGQPC Hafs V30';
+  src: url('/fonts/kfgqpc-hafs-v30.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'KFGQPC Uthmanic Script HAFS';
   src: url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2'),
        url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.ttf') format('truetype');
@@ -164,6 +172,7 @@
 .verse-number { width: 29px; height: 29px; background: var(--accent-fill); }
 .verse-text { font: 400 calc(17px + var(--reading-step, 0) * 2px)/1.77 var(--reading); overflow-wrap: anywhere; max-width: 68ch; }
 .arabic-text { font-family: var(--arabic); font-synthesis: none; }
+[data-arabic-edition='kfgqpc-hafs-v3'] .arabic-text { font-family: 'KFGQPC Hafs V30', var(--arabic); }
 .verse-text.arabic-text { font-size: calc(clamp(28px, 4vw, 43px) + var(--reading-step, 0) * 3px); line-height: 1.95; max-width: none; }
 .reader-bismillah { color: var(--accent-ink); text-align: center; font-size: clamp(28px, 4.5vw, 43px); line-height: 1.65; padding-block: 3px 12px; }
 .verse-actions { display: flex; gap: 1px; }

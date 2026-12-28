@@ -2,7 +2,7 @@
 
 QPM serves a public collection from Neon Postgres. The Vercel function at `/api/qpm` saves records and manages admin sessions. Readers can browse Melayu Moden, Melayu Klasik, and Teks Arab without signing in. Saving, importing, and clearing records require the admin login.
 
-The full Arabic collection uses Tanzil Uthmani 1.1 with pause marks, sajdah signs, and rubʿ al-ḥizb signs enabled. The stored text is preserved verbatim. [Tanzil download](https://tanzil.net/download/) · [License notice](public/tanzil-license.txt)
+The Mushaf Madinah collection uses the verse text and matching TrueType font from the official King Fahd Complex Hafs 3.0 package. The reader keeps each verse's original marks and uses QPM's Western-number ornaments for the verse endings. Legacy Tanzil Uthmani 1.1 records can still be read. [Hafs 3.0 release](https://qurancomplex.gov.sa/fonts/hafs) · [Mushaf usage rights](https://qurancomplex.gov.sa/mushaf-printing) · [Tanzil license](public/tanzil-license.txt)
 
 The reader follows the system theme on first visit and remembers a manually selected theme in the browser.
 
