@@ -37,11 +37,17 @@ interface VerseRowProps {
 function ArabicText({ text, edition }: { text: string; edition?: Surah['arabicEdition'] }) {
   if (edition !== 'kfgqpc-hafs-v3') return formatLegacyArabicForHafs(text);
 
-  return text.split(/(\S+)\u06DA(?=\s|$)/gu).map((part, index) => index % 2 === 0 ? part : (
-    <span key={index} className="waqf-word">
-      {part}<span className="waqf-jim">{'\u00A0\u06DA'}</span>
-    </span>
-  ));
+  return text.split(/(\S+[\u06D6-\u06D8\u06DA\u06DB])(?=\s|$)/gu).map((part, index) => {
+    if (index % 2 === 0) return part;
+
+    const word = part.slice(0, -1);
+    const sign = part.slice(-1);
+    const wideSign = sign === '\u06D6' || sign === '\u06D7';
+    const needsClearance = /[اأإآٱل\u064B\u064C\u08F0\u08F1]\p{Mark}*$/u.test(word);
+    return <span key={index} className="waqf-word">
+      {word}<span className="waqf-sign" data-wide={wideSign || undefined} data-clearance={needsClearance || undefined}>{`\u00A0${sign}`}</span>
+    </span>;
+  });
 }
 
 function VerseText({ text, arabic, edition }: { text: string; arabic: boolean; edition?: Surah['arabicEdition'] }) {
