@@ -4,6 +4,15 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'KFGQPC Uthmanic Script HAFS';
+  src: url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2'),
+       url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     --background: 37 33% 95%;
@@ -45,7 +54,7 @@
     --tajweed-madd: #a13248;
     --display: 'Fraunces', Georgia, serif;
     --reading: 'Literata', Georgia, serif;
-    --arabic: 'Amiri', 'Traditional Arabic', serif;
+    --arabic: 'KFGQPC Uthmanic Script HAFS', 'Amiri', 'Traditional Arabic', serif;
     --topbar: 64px;
   }
   :root[data-theme='dark'] {
@@ -166,7 +175,7 @@
 .verse-row:last-child { border-bottom: 0; }
 .verse-number { width: 29px; height: 29px; background: var(--accent-fill); }
 .verse-text { font: 400 calc(17px + var(--reading-step, 0) * 2px)/1.77 var(--reading); overflow-wrap: anywhere; max-width: 68ch; }
-.arabic-text { font-family: var(--arabic); }
+.arabic-text { font-family: var(--arabic); font-synthesis: none; }
 .verse-text.arabic-text { font-size: calc(clamp(28px, 4vw, 43px) + var(--reading-step, 0) * 3px); line-height: 1.95; max-width: none; }
 .reader-bismillah { color: var(--accent-ink); text-align: center; font-size: clamp(28px, 4.5vw, 43px); line-height: 1.65; padding-block: 3px 12px; }
 .tajweed-silent { color: var(--tajweed-silent); }
