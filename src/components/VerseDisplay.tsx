@@ -7,8 +7,9 @@ import { AlignJustify, BookOpen, Check, Columns2, Copy, GripVertical, List, Minu
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ArabicText } from '@/components/ArabicText';
 import { comparisonOrder, formatVerseCopy, getVerseText, readingModes } from '@/lib/verse-text';
-import { tajweedColors, useTajweed } from '@/lib/tajweed';
+import { useTajweed } from '@/lib/tajweed';
 import type { TajweedSpan } from '@/lib/tajweed';
 import type { Surah, TranslationMode, UserMode, Verse, ViewMode } from '@/types/quran';
 
@@ -34,18 +35,6 @@ interface VerseRowProps {
   tajweed?: TajweedSpan[];
   onEdit: () => void;
   onDelete: () => void;
-}
-
-function ArabicText({ text, spans }: { text: string; spans?: TajweedSpan[] }) {
-  if (!spans?.length) return text;
-  const characters = Array.from(text);
-  let position = 0;
-  const fragments = spans.map(([start, end, rule]) => {
-    const leading = characters.slice(position, start).join('');
-    position = end;
-    return <span key={start}>{leading}<span className={tajweedColors[rule] ? `tajweed-${tajweedColors[rule]}` : undefined}>{characters.slice(start, end).join('')}</span></span>;
-  });
-  return <>{fragments}{characters.slice(position).join('')}</>;
 }
 
 function VerseText({ text, arabic, tajweed }: { text: string; arabic: boolean; tajweed?: TajweedSpan[] }) {
@@ -120,7 +109,8 @@ export function VerseDisplay({
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const arabic = translationMode === 'arabic';
-  const getTajweed = useTajweed(surah?.id, showTajweed && (arabic || compare));
+  const canColorTajweed = Boolean(globalThis.CSS?.highlights && typeof Highlight === 'function');
+  const getTajweed = useTajweed(surah?.id, canColorTajweed && showTajweed && (arabic || compare));
   const admin = userMode === 'admin';
 
   if (!surah) {
@@ -227,7 +217,7 @@ export function VerseDisplay({
                   <option value="start">Jajar mula</option><option value="center">Tengah</option>
                   <option value="end">Jajar akhir</option><option value="justify">Rata penuh</option>
                 </select>}
-                {(arabic || compare) && <button type="button" className="qpm-button" aria-pressed={showTajweed}
+                {canColorTajweed && (arabic || compare) && <button type="button" className="qpm-button" aria-pressed={showTajweed}
                   onClick={() => setShowTajweed(on => !on)}>Warna tajwid</button>}
               </div>
             </DialogContent>

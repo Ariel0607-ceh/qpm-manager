@@ -178,12 +178,12 @@
 .arabic-text { font-family: var(--arabic); font-synthesis: none; }
 .verse-text.arabic-text { font-size: calc(clamp(28px, 4vw, 43px) + var(--reading-step, 0) * 3px); line-height: 1.95; max-width: none; }
 .reader-bismillah { color: var(--accent-ink); text-align: center; font-size: clamp(28px, 4.5vw, 43px); line-height: 1.65; padding-block: 3px 12px; }
-.tajweed-silent { color: var(--tajweed-silent); }
-.tajweed-nasal { color: var(--tajweed-nasal); }
-.tajweed-purple { color: var(--tajweed-purple); }
-.tajweed-orange { color: var(--tajweed-orange); }
-.tajweed-blue { color: var(--tajweed-blue); }
-.tajweed-madd { color: var(--tajweed-madd); }
+::highlight(qpm-tajweed-silent) { color: var(--tajweed-silent); }
+::highlight(qpm-tajweed-nasal) { color: var(--tajweed-nasal); }
+::highlight(qpm-tajweed-purple) { color: var(--tajweed-purple); }
+::highlight(qpm-tajweed-orange) { color: var(--tajweed-orange); }
+::highlight(qpm-tajweed-blue) { color: var(--tajweed-blue); }
+::highlight(qpm-tajweed-madd) { color: var(--tajweed-madd); }
 .verse-actions { display: flex; gap: 1px; }
 .verse-actions .qpm-icon { min-width: 39px; min-height: 39px; }
 .verse-missing { align-self: center; color: var(--muted-ink); font-size: 14px; }
