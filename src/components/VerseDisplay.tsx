@@ -3,9 +3,9 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, us
 import type { DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { AlignJustify, BookOpen, Check, Copy, GripVertical, List, Minus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AlignJustify, BookOpen, Check, Columns2, Copy, GripVertical, List, Minus, Pencil, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { comparisonOrder, formatVerseCopy, getVerseText, readingModes } from '@/lib/verse-text';
 import type { Surah, TranslationMode, UserMode, Verse, ViewMode } from '@/types/quran';
@@ -174,24 +174,32 @@ export function VerseDisplay({
         setCompare(false);
         onTranslationModeChange(value as TranslationMode);
       }}>
-        <div className="reader-toolbar">
-          <ReadingTabs />
-        <div className="reader-tools" aria-label="Tetapan bacaan">
-          <div className="view-options" role="group" aria-label="Paparan ayat">
-            <button type="button" className="qpm-icon" title="Ayat demi ayat" aria-label="Ayat demi ayat" aria-pressed={viewMode === 'block'} onClick={() => onViewModeChange('block')}><List size={17} /></button>
-            <button type="button" className="qpm-icon" title="Bacaan berterusan" aria-label="Bacaan berterusan" aria-pressed={viewMode === 'continuous'} onClick={() => onViewModeChange('continuous')}><AlignJustify size={17} /></button>
-          </div>
-          <div className="view-options" role="group" aria-label="Saiz teks">
-            <button type="button" className="qpm-icon" title="Kecilkan teks" aria-label="Kecilkan teks" disabled={size <= -2} onClick={() => setSize(value => value - 1)}><Minus size={15} /></button>
-            <button type="button" className="qpm-icon" title="Besarkan teks" aria-label="Besarkan teks" disabled={size >= 5} onClick={() => setSize(value => value + 1)}><Plus size={15} /></button>
-          </div>
-          {viewMode === 'continuous' && <select className="qpm-button small" aria-label="Jajaran teks" value={alignment}
-            onChange={event => setAlignment(event.target.value as typeof alignment)}>
-            <option value="start">Jajar mula</option><option value="center">Tengah</option>
-            <option value="end">Jajar akhir</option><option value="justify">Rata penuh</option>
-          </select>}
-          <button type="button" className="qpm-button small" aria-pressed={compare} onClick={() => setCompare(value => !value)}>Banding</button>
+      <div className="reader-toolbar"><ReadingTabs />
+        <div className="reader-tools" aria-label="Alat bacaan">
+          <button type="button" className="qpm-button small" aria-pressed={compare} onClick={() => setCompare(value => !value)}><Columns2 size={16} />Banding</button>
           <button type="button" className="qpm-button small" disabled={!canCopy} onClick={copy}>{copied ? <Check size={15} /> : <Copy size={15} />}{copied ? 'Disalin' : 'Salin'}</button>
+          <Dialog>
+            <DialogTrigger asChild><button type="button" className="qpm-button small"><SlidersHorizontal size={16} />Paparan</button></DialogTrigger>
+            <DialogContent className="qpm-dialog" aria-describedby={undefined}>
+              <DialogHeader><DialogTitle>Paparan bacaan</DialogTitle></DialogHeader>
+              <div className="view-settings">
+                <div className="view-options" role="group" aria-label="Paparan ayat">
+                  <button type="button" className="qpm-button" aria-pressed={viewMode === 'block'} onClick={() => onViewModeChange('block')}><List size={17} />Ayat demi ayat</button>
+                  <button type="button" className="qpm-button" aria-pressed={viewMode === 'continuous'} onClick={() => onViewModeChange('continuous')}><AlignJustify size={17} />Berterusan</button>
+                </div>
+                <div className="view-options" role="group" aria-label="Saiz teks">
+                  <button type="button" className="qpm-icon" aria-label="Kecilkan teks" disabled={size <= -2} onClick={() => setSize(value => value - 1)}><Minus size={17} /></button>
+                  <span>Saiz teks</span>
+                  <button type="button" className="qpm-icon" aria-label="Besarkan teks" disabled={size >= 5} onClick={() => setSize(value => value + 1)}><Plus size={17} /></button>
+                </div>
+                {viewMode === 'continuous' && <select className="qpm-button" aria-label="Jajaran teks" value={alignment}
+                  onChange={event => setAlignment(event.target.value as typeof alignment)}>
+                  <option value="start">Jajar mula</option><option value="center">Tengah</option>
+                  <option value="end">Jajar akhir</option><option value="justify">Rata penuh</option>
+                </select>}
+              </div>
+            </DialogContent>
+          </Dialog>
           {admin && !compare && <button type="button" className="qpm-button primary small" onClick={() => setEdit({ id: null, text: '', mode: translationMode })}><Plus size={15} />Tambah ayat</button>}
         </div>
       </div>

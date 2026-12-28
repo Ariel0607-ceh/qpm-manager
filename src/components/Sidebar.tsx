@@ -3,7 +3,7 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, us
 import type { DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { BookOpen, GripVertical, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { BookOpen, GripVertical, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { Surah, UserMode } from '@/types/quran';
@@ -11,6 +11,7 @@ import type { Surah, UserMode } from '@/types/quran';
 interface SidebarProps {
   surahs: Surah[];
   selectedSurahId: string | null;
+  isMobile: boolean;
   desktopOpen: boolean;
   mobileOpen: boolean;
   userMode: UserMode;
@@ -45,7 +46,7 @@ function SurahRow({ surah, selected, sort, admin, select, edit, remove }: {
 }
 
 export function Sidebar({
-  surahs, selectedSurahId, desktopOpen, mobileOpen, userMode, onCloseMobile, onSelectSurah,
+  surahs, selectedSurahId, isMobile, desktopOpen, mobileOpen, userMode, onCloseMobile, onSelectSurah,
   onAddSurah, onUpdateSurah, onDeleteSurah, onReorderSurahs,
 }: SidebarProps) {
   const [search, setSearch] = useState('');
@@ -66,16 +67,7 @@ export function Sidebar({
     if (from >= 0 && to >= 0) onReorderSurahs(arrayMove(surahs, from, to).map(surah => surah.id));
   }
 
-  return <>
-    {mobileOpen && <button type="button" className="sidebar-backdrop" aria-label="Tutup senarai surah" onClick={onCloseMobile} />}
-    <aside id="senarai-surah" aria-label="Senarai surah"
-      className={`qpm-sidebar ${desktopOpen ? '' : 'sidebar-collapsed'} ${mobileOpen ? 'sidebar-mobile-open' : ''}`}
-      onKeyDown={event => { if (event.key === 'Escape') onCloseMobile(); }}>
-      <div className="sidebar-heading">
-        <span className="sidebar-icon"><BookOpen size={19} aria-hidden="true" /></span>
-        <div><h2>Senarai surah</h2><p>{surahs.length} surah</p></div>
-        <button type="button" className="qpm-icon sidebar-close" aria-label="Tutup senarai surah" onClick={onCloseMobile}><X size={18} /></button>
-      </div>
+  const index = <>
       <label className="surah-search">
         <Search size={17} aria-hidden="true" />
         <input type="search" placeholder="Cari surah…" aria-label="Cari surah" value={search} onChange={event => setSearch(event.target.value)} />
@@ -94,7 +86,30 @@ export function Sidebar({
       </DndContext>
       {!visible.length && <p className="sidebar-empty">{term ? 'Tiada surah sepadan.' : 'Belum ada surah.'}</p>}
       {admin && <button type="button" className="qpm-button primary" onClick={() => setEdit({ id: null, name: '', arabic: '' })}><Plus size={16} />Tambah surah</button>}
-    </aside>
+  </>;
+
+  return <>
+    {isMobile ? <Dialog open={mobileOpen} onOpenChange={open => { if (!open) onCloseMobile(); }}>
+      <DialogContent className="qpm-dialog surah-sheet" aria-describedby={undefined}
+        onOpenAutoFocus={event => {
+          event.preventDefault();
+          document.getElementById('surah-sheet-title')?.focus();
+        }}
+        onCloseAutoFocus={event => {
+          event.preventDefault();
+          document.getElementById('mobile-surah-button')?.focus({ preventScroll: true });
+        }}>
+        <DialogHeader><DialogTitle id="surah-sheet-title" tabIndex={-1}>Senarai surah</DialogTitle></DialogHeader>
+        {index}
+      </DialogContent>
+    </Dialog> : <aside id="senarai-surah" aria-label="Senarai surah"
+      className={`qpm-sidebar ${desktopOpen ? '' : 'sidebar-collapsed'}`}>
+      <div className="sidebar-heading">
+        <span className="sidebar-icon"><BookOpen size={19} aria-hidden="true" /></span>
+        <div><h2>Senarai surah</h2><p>{surahs.length} surah</p></div>
+      </div>
+      {index}
+    </aside>}
     <Dialog open={Boolean(edit)} onOpenChange={open => { if (!open && !saving) setEdit(null); }}>
       <DialogContent className="qpm-dialog">
         <DialogHeader><DialogTitle>{edit?.id ? 'Sunting surah' : 'Tambah surah'}</DialogTitle></DialogHeader>

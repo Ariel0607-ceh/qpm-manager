@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "QPM — Quran Pustaka Melayu",
+  "short_name": "QPM",
+  "description": "Baca Quran dalam Melayu Moden, Melayu Klasik dan Teks Arab.",
+  "lang": "ms",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f4ef",
+  "theme_color": "#39224e",
+  "icons": [
+    { "src": "/qpm-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/qpm-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/qpm-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

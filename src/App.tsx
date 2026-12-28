@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, BookOpen, Download, LogIn, LogOut, Moon, PanelLeft, Settings, Sun, Trash2, Upload } from 'lucide-react';
+import { ArrowDown, BookOpen, Download, List, LogIn, LogOut, Moon, PanelLeft, Settings, Sun, Trash2, Upload } from 'lucide-react';
 import { Toaster, toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Sidebar } from '@/components/Sidebar';
 import { VerseDisplay } from '@/components/VerseDisplay';
 import { LoginDialog } from '@/components/LoginDialog';
+import { InstallApp } from '@/components/InstallApp';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { readBrowserRecords, useQpmRecords } from '@/hooks/useQpmRecords';
 import { defaultSurahs } from '@/types/quran';
@@ -26,7 +27,7 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#15221d' : '#fbfcf5');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1b1622' : '#f7f4ef');
   }, [dark]);
 
   useEffect(() => {
@@ -73,10 +74,11 @@ function App() {
       <header className="qpm-topbar">
         <div className="qpm-container qpm-topbar-inner">
           <a href="#" aria-label="QPM — Quran Pustaka Melayu" className="qpm-brand">
-            <span className="brand-mark"><BookOpen size={22} strokeWidth={1.7} aria-hidden="true" /></span>
+            <img className="brand-mark" src="/qpm-mark.svg" alt="" width="42" height="42" />
             <span><strong>QPM</strong><span>Quran Pustaka Melayu</span></span>
           </a>
           <div className="topbar-actions">
+            <InstallApp />
             <button type="button" className="qpm-button small theme-toggle" aria-label="Mod gelap" aria-pressed={dark}
               title={dark ? 'Tukar ke mod cerah' : 'Tukar ke mod gelap'} onClick={() => {
                 const next = !dark;
@@ -85,9 +87,8 @@ function App() {
               }}>
               {dark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
             </button>
-            <button type="button" className="qpm-button small" aria-controls="senarai-surah"
-              aria-expanded={isMobile ? mobileSidebar : state.sidebarOpen}
-              onClick={() => isMobile ? setMobileSidebar(open => !open) : toggleSidebar()}>
+            <button type="button" className="qpm-button small desktop-surah" aria-controls="senarai-surah"
+              aria-expanded={state.sidebarOpen} onClick={toggleSidebar}>
               <PanelLeft size={17} /><span>Surah</span>
             </button>
             {admin ? <DropdownMenu>
@@ -109,18 +110,21 @@ function App() {
       </header>
 
       <div className={`qpm-container qpm-layout ${state.sidebarOpen ? '' : 'qpm-wide'}`}>
-        <Sidebar surahs={state.surahs} selectedSurahId={state.selectedSurahId}
+        <Sidebar surahs={state.surahs} selectedSurahId={state.selectedSurahId} isMobile={isMobile}
           desktopOpen={state.sidebarOpen} mobileOpen={mobileSidebar} userMode={state.userMode}
-          onCloseMobile={() => setMobileSidebar(false)} onSelectSurah={records.setSelectedSurahId}
+          onCloseMobile={() => setMobileSidebar(false)} onSelectSurah={id => {
+            records.setSelectedSurahId(id);
+            if (isMobile) requestAnimationFrame(() => document.getElementById('bacaan')?.scrollIntoView({ behavior: 'instant' }));
+          }}
           onAddSurah={records.addSurah} onUpdateSurah={records.updateSurah} onDeleteSurah={records.deleteSurah}
           onReorderSurahs={records.reorderSurahs} />
         <main className="qpm-main">
-          <section className="qpm-cover" aria-labelledby="site-title">
-            <div className="cover-copy">
+          <section className="qpm-masthead" aria-labelledby="site-title">
+            <div className="masthead-copy">
               <h1 id="site-title">Quran Pustaka Melayu</h1>
-              <p>Baca dalam Melayu Moden, Melayu Klasik dan Teks Arab.</p>
-              <a className="cover-link" href="#bacaan">Mula membaca <ArrowDown size={14} aria-hidden="true" /></a>
+              <p>Melayu Moden, Melayu Klasik dan Teks Arab.</p>
             </div>
+            <a className="masthead-jump" href="#bacaan" aria-label="Terus ke bacaan"><ArrowDown size={19} aria-hidden="true" /></a>
           </section>
 
           {records.loadError && <div className="qpm-notice" role="alert">
@@ -144,6 +148,13 @@ function App() {
           </footer>
         </main>
       </div>
+
+      <nav className="mobile-dock" aria-label="Navigasi bacaan">
+        <button type="button" id="mobile-surah-button" aria-haspopup="dialog" aria-expanded={mobileSidebar} onClick={() => setMobileSidebar(true)}>
+          <List size={19} aria-hidden="true" />Surah
+        </button>
+        <a href="#bacaan"><BookOpen size={18} aria-hidden="true" />Bacaan</a>
+      </nav>
 
       <LoginDialog isOpen={loginOpen} onClose={() => setLoginOpen(false)} onLogin={async (username, password) => {
         const signedIn = await records.login(username, password);
