@@ -145,7 +145,7 @@ function App() {
             : <p id="bacaan" role="status" className="reader-empty compact">Memuatkan bacaan…</p>}
 
           <footer className="qpm-footer">
-            <strong>Diselenggarakan Oleh Si Pusak Puteh</strong>
+            <strong>Diselenggarakan Oleh <span className="qpm-maintainer">Si Pusak Puteh</span></strong>
             {selectedSurah?.arabicEdition === 'kfgqpc-hafs-v3' ? (
               <p>Teks dan fon Mushaf Madinah Hafs 3.0 · <a href="https://qurancomplex.gov.sa/fonts/hafs">King Fahd Glorious Quran Printing Complex</a></p>
             ) : (

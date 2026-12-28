@@ -203,6 +203,7 @@
 .qpm-notice { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .qpm-footer { border-top: 1px solid var(--line); margin-top: 33px; padding: 16px 0 25px; font-size: 12px; color: var(--muted-ink); }
 .qpm-footer p { margin-top: 4px; }
+.qpm-maintainer { color: var(--accent-ink); }
 .qpm-footer a { text-decoration: underline; text-underline-offset: 2px; }
 
 .qpm-dialog { color: var(--ink); background: var(--paper); max-height: calc(100dvh - 34px); overflow: auto; }
