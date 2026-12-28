@@ -26,7 +26,3 @@
 #  Please check updates at: http://tanzil.net/updates/
 #
 #====================================================================
-
-Tajweed annotation offsets © Collin Fair, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
-https://github.com/cpfair/quran-tajweed/tree/496f71cd191da00fa2a37ded79dbbddb033bb0ad
-Offsets aligned to Tanzil Uthmani 1.1; uncertain offsets are omitted, and verse text is unchanged.

@@ -33,6 +33,15 @@ export function getVerseText(surahId: string, verse: Verse, mode: TranslationMod
   return verse[verseField[mode]];
 }
 
+export function formatArabicForHafs(text: string) {
+  // Hafs displays a single vowel with the small meem for iqlab.
+  return text
+    .replace(/\u064B(?=\u06E2)/g, '\u064E')
+    .replace(/\u064C(?=\u06E2)/g, '\u064F')
+    // Keep Tanzil's space and its combining waqf mark with the preceding word.
+    .replace(/ (?=[\u06D6-\u06DC])/g, '\u00A0');
+}
+
 export function formatVerseCopy(surah: Surah, modes: readonly TranslationMode[]) {
   const escapeHtml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   const sections = modes.map(mode => {

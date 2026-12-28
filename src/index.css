@@ -46,12 +46,6 @@
     --line: #e2dbe5;
     --sunlit: #e9bb83;
     --danger: #92362e;
-    --tajweed-silent: #6b6470;
-    --tajweed-nasal: #266249;
-    --tajweed-purple: #7b397f;
-    --tajweed-orange: #95471e;
-    --tajweed-blue: #265b91;
-    --tajweed-madd: #a13248;
     --display: 'Fraunces', Georgia, serif;
     --reading: 'Literata', Georgia, serif;
     --arabic: 'KFGQPC Uthmanic Script HAFS', 'Amiri', 'Traditional Arabic', serif;
@@ -86,12 +80,6 @@
     --accent-hover: #453354;
     --line: #40364a;
     --danger: #f2aaa0;
-    --tajweed-silent: #b6abba;
-    --tajweed-nasal: #8dccab;
-    --tajweed-purple: #e1a8ea;
-    --tajweed-orange: #f4b993;
-    --tajweed-blue: #a6ccfc;
-    --tajweed-madd: #f3a4b0;
   }
   * { @apply border-border; }
   html { scroll-behavior: smooth; }
@@ -178,12 +166,6 @@
 .arabic-text { font-family: var(--arabic); font-synthesis: none; }
 .verse-text.arabic-text { font-size: calc(clamp(28px, 4vw, 43px) + var(--reading-step, 0) * 3px); line-height: 1.95; max-width: none; }
 .reader-bismillah { color: var(--accent-ink); text-align: center; font-size: clamp(28px, 4.5vw, 43px); line-height: 1.65; padding-block: 3px 12px; }
-::highlight(qpm-tajweed-silent) { color: var(--tajweed-silent); }
-::highlight(qpm-tajweed-nasal) { color: var(--tajweed-nasal); }
-::highlight(qpm-tajweed-purple) { color: var(--tajweed-purple); }
-::highlight(qpm-tajweed-orange) { color: var(--tajweed-orange); }
-::highlight(qpm-tajweed-blue) { color: var(--tajweed-blue); }
-::highlight(qpm-tajweed-madd) { color: var(--tajweed-madd); }
 .verse-actions { display: flex; gap: 1px; }
 .verse-actions .qpm-icon { min-width: 39px; min-height: 39px; }
 .verse-missing { align-self: center; color: var(--muted-ink); font-size: 14px; }

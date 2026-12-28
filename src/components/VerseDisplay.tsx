@@ -7,10 +7,7 @@ import { AlignJustify, BookOpen, Check, Columns2, Copy, GripVertical, List, Minu
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArabicText } from '@/components/ArabicText';
-import { comparisonOrder, formatVerseCopy, getVerseText, readingModes } from '@/lib/verse-text';
-import { useTajweed } from '@/lib/tajweed';
-import type { TajweedSpan } from '@/lib/tajweed';
+import { comparisonOrder, formatArabicForHafs, formatVerseCopy, getVerseText, readingModes } from '@/lib/verse-text';
 import type { Surah, TranslationMode, UserMode, Verse, ViewMode } from '@/types/quran';
 
 interface VerseDisplayProps {
@@ -32,23 +29,22 @@ interface VerseRowProps {
   text: string;
   arabic: boolean;
   admin: boolean;
-  tajweed?: TajweedSpan[];
   onEdit: () => void;
   onDelete: () => void;
 }
 
-function VerseText({ text, arabic, tajweed }: { text: string; arabic: boolean; tajweed?: TajweedSpan[] }) {
+function VerseText({ text, arabic }: { text: string; arabic: boolean }) {
   return text.trim()
-    ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'}>{arabic ? <ArabicText text={text} spans={tajweed} /> : text}</p>
+    ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'}>{arabic ? formatArabicForHafs(text) : text}</p>
     : <p className="verse-missing">{arabic ? 'Teks Arab belum ditambah.' : 'Terjemahan belum ditambah.'}</p>;
 }
 
-function VerseRow({ verse, text, arabic, admin, tajweed, onEdit, onDelete }: VerseRowProps) {
+function VerseRow({ verse, text, arabic, admin, onEdit, onDelete }: VerseRowProps) {
   const drag = useSortable({ id: verse.id, disabled: !admin });
   return (
     <li ref={drag.setNodeRef} className="verse-row" style={{ transform: CSS.Transform.toString(drag.transform), transition: drag.transition, opacity: drag.isDragging ? 0.55 : undefined }}>
       <span className="verse-number" aria-label={`Ayat ${verse.number}`}>{verse.number}</span>
-      <VerseText text={text} arabic={arabic} tajweed={tajweed} />
+      <VerseText text={text} arabic={arabic} />
       {admin && (
         <div className="verse-actions">
           <button type="button" className="qpm-icon" aria-label={`Susun ayat ${verse.number}`} ref={drag.setActivatorNodeRef} {...drag.attributes} {...drag.listeners}><GripVertical size={16} /></button>
@@ -72,15 +68,14 @@ function AyahEnd({ number }: { number: number }) {
   </span>;
 }
 
-function ContinuousReading({ verses, arabic, alignment, getTajweed }: {
+function ContinuousReading({ verses, arabic, alignment }: {
   verses: ReadableVerse[]; arabic: boolean; alignment: 'start' | 'center' | 'end' | 'justify';
-  getTajweed: (id: string, text: string) => TajweedSpan[] | undefined;
 }) {
   return <div className="continuous-reading">
     {verses.length
       ? <p className={arabic ? 'verse-text arabic-text' : 'verse-text'} dir={arabic ? 'rtl' : 'ltr'} lang={arabic ? 'ar' : 'ms'} style={{ textAlign: alignment, maxWidth: 'none' }}>
           {verses.map(({ verse, text }) => <span key={verse.id}>
-            {arabic ? <><ArabicText text={text} spans={getTajweed(verse.id, text)} /><AyahEnd number={verse.number} /></> : <><sup>{verse.number}</sup>{text}</>}{' '}
+            {arabic ? <>{formatArabicForHafs(text)}<AyahEnd number={verse.number} /></> : <><sup>{verse.number}</sup>{text}</>}{' '}
           </span>)}
         </p>
       : <p className="verse-missing">Belum ada teks dalam pilihan bacaan ini.</p>}
@@ -105,12 +100,9 @@ export function VerseDisplay({
   const [size, setSize] = useState(0);
   const [alignment, setAlignment] = useState<'start' | 'center' | 'end' | 'justify'>('start');
   const [compare, setCompare] = useState(false);
-  const [showTajweed, setShowTajweed] = useState(true);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
   const arabic = translationMode === 'arabic';
-  const canColorTajweed = Boolean(globalThis.CSS?.highlights && typeof Highlight === 'function');
-  const getTajweed = useTajweed(surah?.id, canColorTajweed && showTajweed && (arabic || compare));
   const admin = userMode === 'admin';
 
   if (!surah) {
@@ -217,8 +209,6 @@ export function VerseDisplay({
                   <option value="start">Jajar mula</option><option value="center">Tengah</option>
                   <option value="end">Jajar akhir</option><option value="justify">Rata penuh</option>
                 </select>}
-                {canColorTajweed && (arabic || compare) && <button type="button" className="qpm-button" aria-pressed={showTajweed}
-                  onClick={() => setShowTajweed(on => !on)}>Warna tajwid</button>}
               </div>
             </DialogContent>
           </Dialog>
@@ -235,24 +225,23 @@ export function VerseDisplay({
               <h3>{readingModes[mode]}</h3>
               {mode === 'arabic' && surah.bismillah && <p className="reader-bismillah arabic-text" dir="rtl" lang="ar">{surah.bismillah}</p>}
               {viewMode === 'continuous'
-                ? <ContinuousReading verses={sectionVerses.filter(({ text }) => text.trim())} arabic={mode === 'arabic'} alignment={alignment} getTajweed={getTajweed} />
+                ? <ContinuousReading verses={sectionVerses.filter(({ text }) => text.trim())} arabic={mode === 'arabic'} alignment={alignment} />
                 : <ol className="verse-list">
                     {sectionVerses.map(({ verse, text }) => <li className="verse-row" key={verse.id}>
                       <span className="verse-number" aria-label={`Ayat ${verse.number}`}>{verse.number}</span>
-                      <VerseText text={text} arabic={mode === 'arabic'} tajweed={getTajweed(verse.id, text)} />
+                      <VerseText text={text} arabic={mode === 'arabic'} />
                     </li>)}
                   </ol>}
             </section>)}
           </div> : <>
           {arabic && surah.bismillah && <p className="reader-bismillah arabic-text" dir="rtl" lang="ar">{surah.bismillah}</p>}
           {viewMode === 'continuous'
-            ? <ContinuousReading verses={nonempty} arabic={arabic} alignment={alignment} getTajweed={getTajweed} />
+            ? <ContinuousReading verses={nonempty} arabic={arabic} alignment={alignment} />
             : <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={reorder}>
                 <SortableContext items={verses.map(verse => verse.id)} strategy={verticalListSortingStrategy}>
                   <ol className="verse-list">
                     {readable.map(({ verse, text }) => (
                       <VerseRow key={verse.id} verse={verse} text={text} arabic={arabic} admin={admin}
-                        tajweed={getTajweed(verse.id, text)}
                         onEdit={() => setEdit({ id: verse.id, text, mode: translationMode })}
                         onDelete={async () => {
                           if (window.confirm(`Padam ayat ${verse.number} bagi surah ini?`) && await onDeleteVerse(surah.id, verse.id)) toast.success('Ayat dipadam');
